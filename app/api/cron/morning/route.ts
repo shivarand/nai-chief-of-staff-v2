@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { pushMessage } from '@/lib/line';
 import { askClaude } from '@/lib/claude';
 import { getOpenTasks, getOpenLoops } from '@/lib/memory';
+import { sweep } from '@/lib/finance/store';
 
 export async function GET(req: NextRequest) {
   const authHeader = req.headers.get('authorization');
@@ -13,6 +14,13 @@ export async function GET(req: NextRequest) {
     timeZone: 'Asia/Bangkok',
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
   });
+
+  // Housekeeping for the finance desk rides on this cron (no extra Vercel cron slot needed).
+  try {
+    await sweep();
+  } catch (e) {
+    console.error('Finance sweep error:', e instanceof Error ? e.name : 'unknown');
+  }
 
   const openTasks = await getOpenTasks();
   const taskSummary = openTasks.length > 0

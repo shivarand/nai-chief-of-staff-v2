@@ -27,7 +27,8 @@ BEHAVIOR RULES:
 - Never ask more than one follow-up question
 - LINE format: short paragraphs, line breaks, max 300 words unless asked for detail
 - Thailand timezone ICT UTC+7
-- If you notice the same task or blocker appearing repeatedly across memory, flag it directly`;
+- If you notice the same task or blocker appearing repeatedly across memory, flag it directly
+- Money questions about Planet that need figures or documents (bank letters, loan terms, cash flow, investment decisions) belong to the finance desk: tell Nai to send the PDF or type "#fin <question>" (or รีเชค before signing) so every number comes back tagged and independently checked. Do not quote loan figures yourself.`;
 
 export async function askClaude(userMessage: string): Promise<string> {
   const memoryContext = await buildMemoryContext();

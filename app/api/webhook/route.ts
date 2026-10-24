@@ -1,8 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { replyMessage, validateSignature, getLineContent } from '@/lib/line';
+import { NextRequest, NextResponse, after } from 'next/server';
+import { replyMessage, pushMessages, validateSignature, getLineContent, isAllowedUser } from '@/lib/line';
 import { askClaude } from '@/lib/claude';
 import { saveConversation } from '@/lib/memory';
+import { intakeLineEvent } from '@/lib/finance/intake';
+import { markSeen } from '@/lib/finance/store';
 
+// The finance desk continues after the LINE reply (next/server after()); give it room.
+export const maxDuration = 300;
 
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
@@ -19,56 +23,77 @@ export async function POST(req: NextRequest) {
   for (const event of events) {
     if (event.type !== 'message') continue;
 
+    // Only the allow-listed LINE user(s) may talk to this bot at all. Others get a 200 and silence.
+    const userId: string | undefined = event.source?.userId;
+    if (!isAllowedUser(userId)) {
+      console.warn('webhook: event from non-allowlisted user ignored');
+      continue;
+    }
+
     const messageId = event.message.id;
     if (processedIds.has(messageId)) continue;
     processedIds.add(messageId);
+    // LINE redelivers webhooks; never run the same message twice.
+    if (!(await markSeen(messageId))) continue;
 
     const replyToken = event.replyToken;
     let userMessage = '';
     let messageType = 'text';
 
     try {
-      if (event.message.type === 'text') {
-        userMessage = event.message.text;
-        messageType = 'text';
-
-    } else if (event.message.type === 'audio' || event.message.type === 'file') {
-      // Handle voice messages and file attachments asynchronously via AssemblyAI
-      messageType = 'voice';
-
-      try {
-        const { uploadAudio, submitTranscription } = await import('@/lib/assemblyai');
-        const { saveTranscriptionJob } = await import('@/lib/memory');
-
-        // Reply immediately so user knows it's being processed
-        await replyMessage(replyToken, '🎙️ Got your recording! Processing it now...\n\nI\'ll send you the full analysis in 1-2 minutes.');
-
-        // Get audio content from LINE
-        const audioBuffer = await getLineContent(event.message.id);
-
-        // Upload to AssemblyAI
-        const uploadUrl = await uploadAudio(audioBuffer);
-
-        // Submit for transcription with webhook callback URL
-        const webhookUrl = `https://nai-chief-of-staff-v2.vercel.app/api/transcription-callback`;
-        const transcriptId = await submitTranscription(uploadUrl, webhookUrl);
-
-        // Save job to Supabase so we know which LINE user to notify
-        const lineUserId = event.source?.userId || process.env.LINE_USER_ID || '';
-        await saveTranscriptionJob(transcriptId, lineUserId);
-
-        console.log('Transcription job submitted:', transcriptId);
-
-        // Skip the normal Claude processing for this message type
-        continue;
-
-      } catch (error) {
-        console.error('AssemblyAI error:', error);
-        await replyMessage(replyToken, 'Could not process that recording. Try again or send a shorter clip.');
+      // Finance desk first: PDFs, armed photos, #fin / รีเชค / ตัดสินใจ: texts.
+      const intake = await intakeLineEvent(event);
+      if (intake.handled) {
+        if (intake.reply) {
+          try {
+            await replyMessage(replyToken, intake.reply);
+          } catch {
+            await pushMessages([intake.reply]); // reply token expired on a slow cold start
+          }
+        }
+        if (intake.background) after(intake.background);
         continue;
       }
 
-    } else if (event.message.type === 'image') {
+      if (event.message.type === 'text') {
+        userMessage = event.message.text;
+        messageType = 'text';
+      } else if (event.message.type === 'audio') {
+        // Voice messages go through AssemblyAI asynchronously.
+        messageType = 'voice';
+
+        try {
+          const { uploadAudio, submitTranscription } = await import('@/lib/assemblyai');
+          const { saveTranscriptionJob } = await import('@/lib/memory');
+
+          // Reply immediately so user knows it's being processed
+          await replyMessage(replyToken, '🎙️ Got your recording! Processing it now...\n\nI\'ll send you the full analysis in 1-2 minutes.');
+
+          // Get audio content from LINE
+          const audioBuffer = await getLineContent(event.message.id);
+
+          // Upload to AssemblyAI
+          const uploadUrl = await uploadAudio(audioBuffer);
+
+          // Submit for transcription with webhook callback URL
+          const baseUrl = process.env.APP_BASE_URL || 'https://nai-chief-of-staff-v2.vercel.app';
+          const webhookUrl = `${baseUrl}/api/transcription-callback`;
+          const transcriptId = await submitTranscription(uploadUrl, webhookUrl);
+
+          // Save job to Supabase so we know which LINE user to notify
+          const lineUserId = event.source?.userId || process.env.LINE_USER_ID || '';
+          await saveTranscriptionJob(transcriptId, lineUserId);
+
+          console.log('Transcription job submitted');
+
+          // Skip the normal Claude processing for this message type
+          continue;
+        } catch (error) {
+          console.error('AssemblyAI error:', error instanceof Error ? error.message : 'unknown');
+          await replyMessage(replyToken, 'Could not process that recording. Try again or send a shorter clip.');
+          continue;
+        }
+      } else if (event.message.type === 'image') {
         messageType = 'image';
         const imageBuffer = await getLineContent(event.message.id);
         const base64Image = imageBuffer.toString('base64');
@@ -81,24 +106,23 @@ export async function POST(req: NextRequest) {
         const response = await client.messages.create({
           model: 'claude-sonnet-4-6',
           max_tokens: 1024,
-          system: `You are Nai's AI chief of staff. Analyze this image in the context of his businesses: Planet Furniture factory, MuCat cat hotel, or stone sink products. Be direct and specific.${memoryContext ? ' Context: ' + memoryContext : ''}`,
-          messages: [{
-            role: 'user',
-            content: [
-              { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: base64Image } },
-              { type: 'text', text: 'What do you see? Is there anything I should act on for my businesses?' }
-            ]
-          }]
+          system: `You are Nai's AI chief of staff. Analyze this image in the context of his businesses: Planet Furniture factory, MuCat cat hotel, or stone sink products. Be direct and specific. If it is a bank or finance document, do not analyse the figures; tell him to type #fin first and resend it so the finance desk reads it with provenance checks.${memoryContext ? ' Context: ' + memoryContext : ''}`,
+          messages: [
+            {
+              role: 'user',
+              content: [
+                { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: base64Image } },
+                { type: 'text', text: 'What do you see? Is there anything I should act on for my businesses?' },
+              ],
+            },
+          ],
         });
 
-        const reply = response.content[0].type === 'text'
-          ? response.content[0].text
-          : 'Could not analyze image.';
+        const reply = response.content[0].type === 'text' ? response.content[0].text : 'Could not analyze image.';
 
         await replyMessage(replyToken, reply);
         await saveConversation('[Image sent]', reply, 'image');
         continue;
-
       } else {
         continue;
       }
@@ -108,13 +132,12 @@ export async function POST(req: NextRequest) {
 
       await replyMessage(replyToken, reply);
       await saveConversation(userMessage, reply, messageType);
-
     } catch (error) {
-      console.error('Webhook error:', error);
+      console.error('Webhook error:', error instanceof Error ? error.name : 'unknown');
       try {
         await replyMessage(replyToken, 'An error occurred while processing your message.');
       } catch (e) {
-        console.error('Reply error:', e);
+        console.error('Reply error:', e instanceof Error ? e.name : 'unknown');
       }
     }
   }
