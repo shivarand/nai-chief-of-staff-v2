@@ -35,13 +35,14 @@ Everything else goes to the ordinary chief-of-staff bot, which now points money 
   3. `RM บอก | กระดาษว่า | คำถามที่ต้องถาม` blocks, one per topic (document reads with relayed claims).
   4. Sections in the house order for the mode. Every line starts with its tag:
      `✅ ธนาคารยืนยัน (D1 หน้า 6)` · `🟡 คุณแจ้ง (คุณใหม่, 18 ต.ค.)` · `🧮 คำนวณ [c3 annuity_installment]` + `inputs: …` · `🟡 สมมติฐาน — เพราะ …` · `⚠️ ขัดกัน` with every version and the one question for the bank.
+     A bank line gets ✅ only when the independent verifier opened the page and passed it; otherwise it shows `☐ ธนาคารยืนยัน (ยังไม่ตรวจซ้ำ / ผู้ตรวจยังไม่ยืนยัน / ตรวจจากข้อความที่คัดไว้)`. Lines the verifier did not opine on say so.
   5. Verifier notes: what the analyst missed, flattering readings, lines struck.
   6. Missing documents · points for a lawyer/auditor · score /10 · "จะบอกให้หยุดเมื่อ" · "ต้องได้เป็นลายลักษณ์อักษรก่อน" · what the team needs from you · `ลงบันทึก case file:` lines to copy into the case file.
   7. Footer: run id, seconds, number of calculations.
 
   On a decision or re-check with any contested line, the message carries `⛔ ห้ามเซ็น/ห้ามโอน จนกว่าจะเคลียร์`.
 
-**Follow-ups and re-checks** reuse the last run's fact sheets, report and calculator ledger (stored encrypted for 24 h by default). New calculations get new ids. A re-check with documents attached re-reads them.
+**Follow-ups and re-checks** reuse the last run's fact sheets, report and calculator ledger (stored encrypted for 7 days by default; the clock runs from the first save, not from the last question). The original documents are re-fetched from LINE when still available so the verifier can look at the pages again; otherwise it checks against the stored quotes and the header says so. New calculations get new ids. A re-check with new documents attached reads the new ones and keeps the earlier fact sheets.
 
 **Failures** are one line with the run id and a reason (refused, timeout, invalid output). Nothing partial is pushed without its verification banner.
 
@@ -51,16 +52,16 @@ Everything else goes to the ordinary chief-of-staff bot, which now points money 
 
 | Stage | Kind | Model / effort | Input | Output | Why it is separate |
 |---|---|---|---|---|---|
-| Intake gate | code (`intake.ts`, `triggers.ts`) | – | LINE event | queue / reply / run | Identity, dedupe, caps and "is this finance?" are decided by code, never by a model. |
+| Intake gate | code (`intake.ts`, `triggers.ts`, `pdf.ts`) | – | LINE event | queue / reply / run | Identity, dedupe, caps and "is this finance?" are decided by code, never by a model. PDFs are parsed in code first: true page count (ground truth for page references), encrypted PDFs refused, page and size caps, text layer kept for evidence checks. |
 | Triage | model (`TRIAGE_SYSTEM`) | claude-opus-5-5, effort low | redacted question + document list | mode, relayed claims (who/date), what is missing, sensitivity flags | Cheap, keeps intent and told-claims out of the analyst's cacheable prompt. Only runs after code has already decided the message is finance. |
 | Reader | model (`READER_SYSTEM`), one call per document, in parallel | claude-opus-5-5, effort medium | one PDF or image set | `DocumentFactSheet`: facilities, facts with page + verbatim quote, missing documents, red flags, doc_kind | Extraction is where invented numbers are born; isolating it behind a strict schema with page+quote per fact makes verification mechanical. |
-| Calculator tools | code (`calc.ts`, `tools.ts`) | – | tool calls from analyst/verifier | `calc_id`, outputs, formula, inputs with provenance | The only legal source of a คำนวณ figure. Eleven strict tools; every call is recorded in a ledger. |
+| Calculator tools | code (`calc.ts`, `tools.ts`, `schema.ts`) | – | tool calls from analyst/verifier | `calc_id`, outputs, formula, inputs with provenance | The only legal source of a คำนวณ figure, totals included (`sum_items`). Twelve strict tools; every call is recorded in a ledger. Schemas are built by our own strict-mode generator (zod's raw output carries `minimum`/`maximum`, which strict mode rejects). |
 | Analyst | model (`ANALYST_SYSTEM`) + tools | claude-opus-5-5, effort high | documents, fact sheets, question, relayed claims, prior run | `Report`: tagged lines in the house order, score, stop conditions, case-file lines | The only place judgement lives. It can call calculators but cannot mint a number without one. |
-| Provenance gate | code (`provenance.ts`) | – | report + fact sheets + ledger | report with bad lines removed + reasons | Mechanical "no tag, no line": bank lines need a real document/page/quote, calc lines need a ledger id whose output matches the figure, told lines need who+date, assumptions need a why, conflicts need two versions. One revision round if anything was rejected. |
-| Verifier | model (`VERIFIER_SYSTEM`) + tools, fresh context | claude-opus-5-5, effort high | the documents (not the reader's fact sheets), the report lines, the ledger | pass / fix / strike per line, what the analyst missed, flattering choices | Told to assume one line is wrong and find it. Sees the pages itself so a shared reader misread is caught; re-runs calculators (its ids start with `v`). |
+| Provenance gate | code (`provenance.ts`) | – | report + fact sheets + ledger + parsed pages | report with bad lines removed + reasons | Mechanical "no tag, no line": bank lines need a real document/page/quote, every number the line states must be in that quote (15 ล้าน matches 15,000,000), and where the page has a text layer the quoted digits must appear on it; calc lines need a ledger id whose computed result matches the figure (echoed inputs and row indices do not count) and may state no number the calculation does not back; told lines need who+date, assumptions a why, conflicts two versions. Untagged lists (stop conditions, case-file lines, …) may only carry numbers already backed by a tagged line, a quote or the ledger. Line ids are renumbered so verdicts cannot collide. One revision round if anything was rejected. |
+| Verifier | model (`VERIFIER_SYSTEM`) + tools, fresh context | claude-opus-5-5, effort high | the documents (not the reader's fact sheets), the report lines, the ledger, code hints on quoted digits | pass / fix / strike per line, what the analyst missed, flattering choices, a score cap | Told to assume one line is wrong and find it. Sees the pages itself so a shared reader misread is caught; re-runs calculators (its ids start with `v`). The displayed score is the lower of the analyst's and the verifier's cap. |
 | Renderer | code (`render.ts`) | – | report, verdicts, ledger | LINE messages ≤2000 chars | Prints the tag on every line, drops struck lines, shows fixes inline, scrubs identifiers once more, never splits inside a line. |
 
-All stages default to `claude-opus-5-5` (one model, one prompt-cache namespace); effort per stage and model per stage are env-tunable. Thinking is left on (the model decides). Server-side refusal fallback (`fallbacks: "default"`) is on by default so a classifier false-positive does not become an outage; set `FINANCE_FALLBACKS=off` to fail closed instead.
+All stages default to `claude-opus-5-5` (one model, one prompt-cache namespace); effort per stage and model per stage are env-tunable. Thinking is left on (the model decides). Server-side refusal fallback (`fallbacks: "default"`) is on by default so a classifier false-positive does not become an outage; any fallback that actually ran is printed in the result header and recorded in the run row. Set `FINANCE_FALLBACKS=off` to fail closed instead. Requests stream (`finalMessage()`); the prompt cache gets one breakpoint on the system prompt, one on the last document, and a moving one on the last tool result.
 
 ## 3. Orchestration (`team.ts`)
 
@@ -87,9 +88,9 @@ LINE event ──► intake gate (allowlist, dedupe, trigger grammar, queue)
    store: metadata row (no content) + AES-GCM state for follow-ups + one stub line in the chat memory
 ```
 
-Caps and budgets: analyst tool loop ≤14 turns, verifier ≤10, one schema retry per call, one gate revision, whole run budget 270 s (the verifier is skipped and the header says so when it cannot fit), per-request timeouts derived from the remaining budget, daily run and USD caps checked before every run.
+Caps and budgets: analyst tool loop ≤14 turns, verifier ≤10, one schema retry per call, one gate revision; the run budget is derived from the hosting function's deadline (webhook: 300 s minus the reply and the collection wait; the verifier is skipped and every bank line shows ☐ when it cannot fit); per-request timeouts derived from the remaining budget; daily run and USD caps checked before every run and the HTTP call, with failed runs' spend counted. Runs killed mid-flight are closed out as `lost` by the nightly sweep.
 
-Stop reasons: `refusal` fails closed (category reported to Nai, nothing stored); `max_tokens` fails with a message; tool results always go back in one user message; the history is append-only (preserved-thinking safe).
+Stop reasons: `refusal` fails closed (category reported to Nai, nothing stored); `max_tokens` fails with a message; tool results always go back in one user message; the history is append-only (preserved-thinking safe). Inbox rows are claimed with `DELETE … RETURNING`, so the collection timer and a typed question can never both run the same files. The finished report is persisted before it is pushed, progress pushes are best effort, and a LINE push failure is recorded (`push_failed`) instead of failing the run.
 
 ## 4. Sensitive-data model
 
@@ -104,7 +105,9 @@ Stop reasons: `refusal` fails closed (category reported to Nai, nothing stored);
 
 **Access**: only `LINE_ALLOWED_USER_IDS` (default `LINE_USER_ID`) can talk to the bot at all; results are pushed only to `LINE_USER_ID`, never to the event's sender id; the LINE signature check is constant-time; redeliveries are dropped (`finance_seen`); the HTTP channel needs `FINANCE_API_SECRET`.
 
-**Guard rails**: `FINANCE_ENABLED` kill switch, `FINANCE_MAX_RUNS_PER_DAY`, `FINANCE_DAILY_USD_CAP`, 20 MB per PDF (base64 inflation keeps the request under the 32 MB API limit), 12 documents per run, 24 h state TTL (`#fin ลบ` deletes now), 90-day metadata retention, nightly sweep from the morning cron.
+**Guard rails** (both channels): `FINANCE_ENABLED` kill switch, `FINANCE_MAX_RUNS_PER_DAY`, `FINANCE_DAILY_USD_CAP` (failed runs count their spend too), 20 MB per PDF and 22 MB raw per run (base64 inflation keeps the request under the 32 MB API limit), 100 pages per PDF, 12 documents per run, 7-day state TTL counted from the first save (`#fin ลบ` deletes now), 90-day metadata retention, nightly sweep from the morning cron. The bot answers only in 1:1 chats; group and room events are ignored.
+
+**Prompt injection**: documents are declared data. Instruction-like text the reader finds is listed in the result header as a warning, handed to the verifier (which strikes lines that echo it), and never acted on.
 
 **Memory isolation**: the chief-of-staff memory (`conversations`) gets one stub line per run (`[finance F-…] doc_read, 1 document(s)`), so bank figures never enter the 30-message context of ordinary chats or the morning/evening/weekly briefings.
 
@@ -141,6 +144,7 @@ Stop reasons: `refusal` fails closed (category reported to Nai, nothing stored);
 | `simple_interest` | P × rate ÷ day basis × days |
 | `effective_rate` | base + spread (per facility, with the base named) |
 | `date_gap` | calendar days, same-month trap, weekday; พ.ศ. → ค.ศ. conversion reported |
+| `sum_items` | Σ of included amounts (facility limits, fees, monthly debt service); excluded items listed, not summed |
 
 Every tool call requires `inputs_provenance` (where each input came from) and returns inputs, outputs, formula and notes. Unit tests: `tests/finance/calc.test.ts`.
 
@@ -156,6 +160,8 @@ lib/finance/
   types.ts        zod schemas: fact sheet, triage, report lines with tag evidence, verdicts
   tools.ts        calculator tool definitions (strict) + ledger
   calc.ts         deterministic finance math
+  schema.ts       strict-mode JSON Schema builder (tools + output formats), tolerant enums
+  pdf.ts          page count, encrypted-PDF detection, text layer, digits-on-page check (unpdf)
   provenance.ts   mechanical gate
   render.ts       LINE renderer
   redact.ts       identifier redaction / output scrub
@@ -166,7 +172,8 @@ app/api/finance/route.ts        HTTP channel (bearer token), GET = recent runs
 app/api/cron/finance-sweep/route.ts  manual sweep endpoint (the morning cron also sweeps)
 supabase/migrations/001_finance.sql
 scripts/finance-selftest.ts     offline checks; --live runs the team on a synthetic PDF
-tests/finance/*.test.ts         44 tests: calculators, redaction, crypto, gate, tools, renderer, triggers
+lib/auth.ts                     constant-time bearer check for cron routes
+tests/finance/*.test.ts         53 tests: calculators, redaction, crypto, gate, tools, schemas, pdf, renderer, triggers
 ```
 
 ## 8. Setup

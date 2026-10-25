@@ -7,6 +7,7 @@
 // layer; the Verifier model is the third; the renderer is the last assert.
 
 import { z } from 'zod';
+import { looseEnum } from './schema';
 
 // ---------------------------------------------------------------------------
 // Provenance tags (house rule: no tag, no line)
@@ -44,7 +45,7 @@ export const LineSchema = z
     id: z.string().describe('Short stable id such as L1, L2'),
     text_th: z.string().describe('One line for a phone screen. Thai first; English only for terms Nai already uses.'),
     figure: FigureSchema.nullable(),
-    tag: z.enum(TAGS),
+    tag: looseEnum(TAGS),
     // Evidence per tag. Exactly the field matching the tag must be filled; the others null.
     bank_evidence: z
       .object({
@@ -124,7 +125,7 @@ export const FacilitySchema = z
 export const DocumentFactSheetSchema = z
   .object({
     doc_id: z.string().describe('Given in the prompt, e.g. D1'),
-    doc_kind: z.enum(['bank_document', 'chat_or_summary', 'internal_record', 'other']).describe('bank_document = issued by a bank; chat_or_summary = LINE/RM text, screenshots, staff notes; internal_record = Planet accounts, payroll summary, order book'),
+    doc_kind: looseEnum(['bank_document', 'chat_or_summary', 'internal_record', 'other']).describe('bank_document = issued by a bank; chat_or_summary = LINE/RM text, screenshots, staff notes; internal_record = Planet accounts, payroll summary, order book'),
     doc_type: z.string().describe('approval letter, loan contract, annex, repayment schedule, credit report, statement, P&L, payroll summary, ...'),
     issuer: z.string().describe('Bank or author as printed; "unknown" if not shown'),
     document_date: z.string().describe('As printed, or "unknown"'),
@@ -148,7 +149,7 @@ export type Mode = (typeof MODES)[number];
 
 export const TriageSchema = z
   .object({
-    mode: z.enum(MODES),
+    mode: looseEnum(MODES),
     told_claims: z
       .array(
         z
@@ -168,7 +169,7 @@ export type Triage = z.infer<typeof TriageSchema>;
 // ---------------------------------------------------------------------------
 export const ReportSchema = z
   .object({
-    mode: z.enum(MODES),
+    mode: looseEnum(MODES),
     title_th: z.string(),
     summary_lines: z.array(LineSchema).describe('At most 3 lines'),
     sections: z.array(SectionSchema).describe('In the house order for the mode'),
@@ -201,7 +202,7 @@ export type Report = z.infer<typeof ReportSchema>;
 export const VerdictSchema = z
   .object({
     line_id: z.string(),
-    verdict: z.enum(['pass', 'fix', 'strike']),
+    verdict: looseEnum(['pass', 'fix', 'strike']),
     reason_th: z.string(),
     suggested_correction_th: z.string().nullable(),
   })
@@ -213,6 +214,7 @@ export const VerificationSchema = z
     missed_by_analyst: z.array(z.string()).describe('Clauses, fees, triggers, date traps present in the documents that the report does not mention'),
     flattering_choices: z.array(z.string()).describe('Places where the report picked the kinder of two conflicting figures without saying so'),
     pages_checked: z.array(z.number().int()),
+    score_cap: z.number().nullable().describe('For decision and recheck modes: the highest score out of 10 you would allow given your findings; null otherwise'),
   })
   .strict();
 export type Verification = z.infer<typeof VerificationSchema>;
@@ -228,6 +230,8 @@ export interface CalcLedgerEntry {
   formula: string;
   notes: string[];
   called_by: 'analyst' | 'verifier';
+  /** Computed result numbers a line may cite (inputs echoed in outputs and row indices are excluded). */
+  key_outputs?: number[];
 }
 
 export interface InputDocument {
@@ -236,6 +240,12 @@ export interface InputDocument {
   mime: 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' | 'text/plain';
   bytes: Buffer;
   sha256: string;
+  /** True page count from the PDF parser (undefined for images or when parsing failed). */
+  pages?: number;
+  /** Text layer per page from the parser; empty strings for scanned pages. */
+  pageTexts?: string[];
+  /** LINE message id the bytes came from (for re-pull in follow-ups). */
+  sourceMessageId?: string;
 }
 
 export interface UsageTotals {
@@ -244,6 +254,8 @@ export interface UsageTotals {
   cache_read_input_tokens: number;
   cache_creation_input_tokens: number;
   model_calls: number;
+  /** Models that served a request after a refusal fallback, e.g. "claude-opus-5-5→claude-opus-4-8". */
+  fallback_models: string[];
 }
 
 export interface StageTiming {

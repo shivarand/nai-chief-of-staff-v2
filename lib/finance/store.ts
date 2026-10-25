@@ -92,8 +92,8 @@ export async function sumCostSince(sinceIso: string): Promise<number> {
 // Encrypted run state (for follow-ups and re-checks)
 // ---------------------------------------------------------------------------
 export function stateTtlHours(): number {
-  const n = Number(process.env.FINANCE_STATE_TTL_HOURS ?? 24);
-  return Number.isFinite(n) && n >= 0 ? n : 24;
+  const n = Number(process.env.FINANCE_STATE_TTL_HOURS ?? 168);
+  return Number.isFinite(n) && n >= 0 ? n : 168;
 }
 
 export async function saveRunState(runId: string, state: PriorState): Promise<'saved' | 'no_key' | 'disabled' | 'error'> {
@@ -101,8 +101,13 @@ export async function saveRunState(runId: string, state: PriorState): Promise<'s
   if (!key) return 'no_key';
   const ttl = stateTtlHours();
   if (ttl === 0) return 'disabled';
-  const ciphertext = encryptString(JSON.stringify(state), key);
-  const expires_at = new Date(Date.now() + ttl * 3600_000).toISOString();
+  const firstStoredAt = state.firstStoredAt ? new Date(state.firstStoredAt).getTime() : Date.now();
+  const toStore: PriorState = { ...state, firstStoredAt: new Date(firstStoredAt).toISOString() };
+  const ciphertext = encryptString(JSON.stringify(toStore), key);
+  // A follow-up re-saves the whole state; the clock keeps running from the FIRST save, so
+  // fact sheets age out on schedule no matter how many questions follow.
+  const expires_at = new Date(Math.min(Date.now() + ttl * 3600_000, firstStoredAt + ttl * 3600_000)).toISOString();
+  if (new Date(expires_at).getTime() <= Date.now()) return 'disabled';
   const { error } = await db().from('finance_run_state').insert({ run_id: runId, ciphertext, expires_at });
   if (error) {
     console.error('finance_run_state insert error:', error.code ?? error.message);
@@ -185,20 +190,32 @@ export async function latestInboxTime(): Promise<string | null> {
   return data?.received_at ?? null;
 }
 
-/** Take everything currently in the inbox (atomic enough for one user). */
-export async function drainInbox(): Promise<InboxItem[]> {
+/**
+ * Claim inbox items atomically: DELETE ... RETURNING hands each row to exactly one caller, so two
+ * concurrent invocations (the collection timer and a typed question) cannot both run the same files.
+ * Pass `limit` to claim only the oldest N document items and leave the rest queued.
+ */
+export async function drainInbox(limit?: number): Promise<InboxItem[]> {
   const items = await peekInbox();
-  if (items.length) {
-    const { error } = await db()
-      .from('finance_inbox')
-      .delete()
-      .in(
-        'message_id',
-        items.map((i) => i.message_id),
-      );
-    if (error) console.error('finance_inbox delete error:', error.code ?? error.message);
+  if (!items.length) return [];
+  const docs = items.filter((i) => i.kind !== 'text');
+  const markers = items.filter((i) => i.kind === 'text');
+  const chosen = [...(limit ? docs.slice(0, limit) : docs), ...markers];
+  const { data, error } = await db()
+    .from('finance_inbox')
+    .delete()
+    .in(
+      'message_id',
+      chosen.map((i) => i.message_id),
+    )
+    .select('*');
+  if (error) {
+    console.error('finance_inbox delete error:', error.code ?? error.message);
+    return [];
   }
-  return items;
+  const claimed = (data ?? []) as InboxItem[];
+  claimed.sort((a, b) => String(a.received_at ?? '').localeCompare(String(b.received_at ?? '')));
+  return claimed;
 }
 
 export async function clearInbox(): Promise<number> {
@@ -209,8 +226,11 @@ export async function clearInbox(): Promise<number> {
 // ---------------------------------------------------------------------------
 // Sweep (cron)
 // ---------------------------------------------------------------------------
-export async function sweep(): Promise<{ states: number; seen: number; inbox: number; runs: number }> {
+export async function sweep(): Promise<{ states: number; seen: number; inbox: number; runs: number; lost: number }> {
   const nowIso = new Date().toISOString();
+  // Runs killed mid-flight (function timeout, crash) never reach their catch block: close them out.
+  const tenMinAgo = new Date(Date.now() - 10 * 60_000).toISOString();
+  const lost = await db().from('finance_runs').update({ status: 'failed', error_code: 'lost' }).in('status', ['queued', 'running']).lte('created_at', tenMinAgo).select('id');
   const dayAgo = new Date(Date.now() - 86400_000).toISOString();
   const retentionDays = Number(process.env.FINANCE_RUNS_RETENTION_DAYS ?? 90);
   const runsCutoff = new Date(Date.now() - retentionDays * 86400_000).toISOString();
@@ -218,5 +238,5 @@ export async function sweep(): Promise<{ states: number; seen: number; inbox: nu
   const n = await db().from('finance_seen').delete().lte('seen_at', dayAgo).select('message_id');
   const i = await db().from('finance_inbox').delete().lte('received_at', dayAgo).select('message_id');
   const r = await db().from('finance_runs').delete().lte('created_at', runsCutoff).select('id');
-  return { states: s.data?.length ?? 0, seen: n.data?.length ?? 0, inbox: i.data?.length ?? 0, runs: r.data?.length ?? 0 };
+  return { states: s.data?.length ?? 0, seen: n.data?.length ?? 0, inbox: i.data?.length ?? 0, runs: r.data?.length ?? 0, lost: lost.data?.length ?? 0 };
 }

@@ -13,6 +13,7 @@
 import { z } from 'zod';
 import type Anthropic from '@anthropic-ai/sdk';
 import { runCalculator, CalcError } from './calc';
+import { toStrictJsonSchema } from './schema';
 import type { CalcLedgerEntry } from './types';
 
 const PROVENANCE = z
@@ -113,8 +114,15 @@ const schemas = {
     .strict(),
   date_gap: z
     .object({
-      from_date: z.string().describe('YYYY-MM-DD'),
-      to_date: z.string().describe('YYYY-MM-DD'),
+      from_date: z.string().describe('YYYY-MM-DD (a Buddhist-era year such as 2569 is converted to CE)'),
+      to_date: z.string().describe('YYYY-MM-DD (a Buddhist-era year such as 2569 is converted to CE)'),
+      inputs_provenance: PROVENANCE,
+    })
+    .strict(),
+  sum_items: z
+    .object({
+      items: z.array(z.object({ label: z.string(), amount: z.number(), include: z.boolean().describe('false to list the item without adding it (e.g. an FX line that does not count toward the total)') }).strict()),
+      unit: z.string().describe('e.g. บาท, บาท/เดือน'),
       inputs_provenance: PROVENANCE,
     })
     .strict(),
@@ -139,13 +147,13 @@ const DESCRIPTIONS: Record<CalculatorToolName, string> = {
     'Old versus new installment, total interest saved, and breakeven months on the switching costs. Call this for any refinance or rate-change decision.',
   simple_interest: 'Interest for a number of days at a simple annual rate. Call this for bridging periods, overdraft days or interest between drawdown and first payment.',
   effective_rate: 'Base rate plus spread. Call this once per facility so the effective rate used is on the record with its base and date.',
-  date_gap: 'Days between two dates and whether they fall in the same calendar month. Call this for drawdown → first payment and for any validity or signing deadline.',
+  date_gap: 'Days between two dates and whether they fall in the same calendar month. Call this for drawdown → first payment and for any validity or signing deadline. Thai documents print Buddhist-era years (พ.ศ.); pass them as printed in YYYY-MM-DD and the tool converts.',
+  sum_items: 'Total of several amounts: facility limits, fees in year one, monthly debt service across facilities. Call this for every total you state; never add numbers yourself. Items you exclude are listed, not summed.',
 };
 
 function toInputSchema(schema: z.ZodType): Anthropic.Beta.BetaTool.InputSchema {
-  const json = z.toJSONSchema(schema) as Record<string, unknown>;
-  delete json.$schema;
-  return json as unknown as Anthropic.Beta.BetaTool.InputSchema;
+  // Strict tools reject numeric/string constraints; zod enforces them client-side in executeCalculatorTool.
+  return toStrictJsonSchema(schema, { reused: 'inline' }) as unknown as Anthropic.Beta.BetaTool.InputSchema;
 }
 
 /** Tool definitions in the order they are declared on every request (stable order keeps the prompt cache warm). */
@@ -157,6 +165,26 @@ export const CALCULATOR_TOOLS: Anthropic.Beta.BetaTool[] = (Object.keys(schemas)
 }));
 
 export const CALCULATOR_TOOL_NAMES: readonly string[] = Object.keys(schemas);
+
+/** Output keys that echo inputs or are indices, never results a line may cite as computed. */
+const NON_RESULT_KEYS = new Set(['month', 'opening', 'inflows', 'outflows', 'from_month', 'to_month', 'included_count', 'label', 'unit', 'amount', 'annual_rate_pct', 'principal']);
+const NON_RESULT_ARRAYS = new Set(['excluded', 'items']);
+
+export function keyOutputs(outputs: unknown): number[] {
+  const out: number[] = [];
+  const walk = (v: unknown, key: string | null) => {
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      if (!key || !NON_RESULT_KEYS.has(key)) out.push(v);
+    } else if (Array.isArray(v)) {
+      if (key && NON_RESULT_ARRAYS.has(key)) return;
+      v.forEach((x) => walk(x, key));
+    } else if (v && typeof v === 'object') {
+      for (const [k, x] of Object.entries(v as Record<string, unknown>)) walk(x, k);
+    }
+  };
+  walk(outputs, null);
+  return out;
+}
 
 export interface CalcLedger {
   entries: CalcLedgerEntry[];
@@ -194,6 +222,7 @@ export function executeCalculatorTool(name: string, rawInput: unknown, ledger: C
       formula: result.formula,
       notes: result.notes,
       called_by: calledBy,
+      key_outputs: keyOutputs(result.outputs),
     };
     ledger.entries.push(entry);
     return {

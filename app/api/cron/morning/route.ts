@@ -3,10 +3,10 @@ import { pushMessage } from '@/lib/line';
 import { askClaude } from '@/lib/claude';
 import { getOpenTasks, getOpenLoops } from '@/lib/memory';
 import { sweep } from '@/lib/finance/store';
+import { bearerMatches } from '@/lib/auth';
 
 export async function GET(req: NextRequest) {
-  const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!bearerMatches(req.headers.get('authorization'), process.env.CRON_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

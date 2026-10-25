@@ -527,6 +527,27 @@ export function dateGap(input: DateGapInput): CalcResult<DateGapInput, { days: n
 }
 
 // ---------------------------------------------------------------------------
+// 12. Sum of items (facility limits, fees, monthly debt service across facilities)
+// ---------------------------------------------------------------------------
+export interface SumItemsInput {
+  items: Array<{ label: string; amount: number; include: boolean }>;
+  unit: string;
+}
+export function sumItems(input: SumItemsInput): CalcResult<SumItemsInput, { total: number; included_count: number; excluded: Array<{ label: string; amount: number }>; unit: string }> {
+  if (!Array.isArray(input.items) || input.items.length === 0) throw new CalcError('items must have at least one entry');
+  const items = input.items.map((it, i) => ({ label: String(it.label ?? `item ${i + 1}`), amount: requireFinite(`items[${i}].amount`, it.amount), include: it.include !== false }));
+  const included = items.filter((it) => it.include);
+  const total = included.reduce((a, it) => a + it.amount, 0);
+  return {
+    tool: 'sum_items',
+    inputs: { items, unit: String(input.unit ?? '') },
+    outputs: { total: round2(total), included_count: included.length, excluded: items.filter((it) => !it.include).map(({ label, amount }) => ({ label, amount })), unit: String(input.unit ?? '') },
+    formula: 'total = Σ amount of items with include = true; excluded items are listed, not summed',
+    notes: ['Sum only like with like (same currency, same period). An FX or pre-settlement line often counts only for a small limit; exclude and list it.'],
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Registry used by the agent tool layer
 // ---------------------------------------------------------------------------
 export type CalculatorName =
@@ -540,7 +561,8 @@ export type CalculatorName =
   | 'refinance_comparison'
   | 'simple_interest'
   | 'effective_rate'
-  | 'date_gap';
+  | 'date_gap'
+  | 'sum_items';
 
 export const CALCULATORS: Record<CalculatorName, (input: never) => CalcResult> = {
   annuity_installment: annuityInstallment,
@@ -554,6 +576,7 @@ export const CALCULATORS: Record<CalculatorName, (input: never) => CalcResult> =
   simple_interest: simpleInterest,
   effective_rate: effectiveRate,
   date_gap: dateGap,
+  sum_items: sumItems,
 };
 
 export function runCalculator(name: string, input: unknown): CalcResult {

@@ -64,3 +64,17 @@ test('containsIdentifier and salt generation', () => {
   assert.equal(containsIdentifier('บัญชี 1234567890'), true);
   assert.notEqual(newRedactionSalt(), newRedactionSalt());
 });
+
+test('Thai numerals, dotted accounts and grouped numbers next to currency words', () => {
+  const a = redactIdentifiers('เลขบัตร ๑-๒๓๔๕-๖๗๘๙๐-๑๒-๓', salt);
+  assert.equal(a.counts.THAI_ID, 1, JSON.stringify(a));
+  const b = redactIdentifiers('บัญชี 123.4.56789.0 และ 123-4-56789-0 บาท', salt);
+  assert.equal(b.counts.ACCT, 2, JSON.stringify(b));
+  // a bare digit run followed by a currency word stays (it is an amount)
+  const c = redactIdentifiers('ยอด 1500000000 บาท', salt);
+  assert.equal(c.total, 0);
+  // Thai-digit amounts are normalised but not redacted
+  const d = redactIdentifiers('วงเงิน ๑๕,๐๐๐,๐๐๐ บาท', salt);
+  assert.equal(d.total, 0);
+  assert.ok(d.text.includes('15,000,000'));
+});

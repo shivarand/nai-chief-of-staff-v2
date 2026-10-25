@@ -9,6 +9,9 @@ import { markSeen } from '@/lib/finance/store';
 export const maxDuration = 300;
 
 export async function POST(req: NextRequest) {
+  // Everything scheduled with after() must finish inside maxDuration; the finance desk
+  // derives its budget from this deadline.
+  const deadline = Date.now() + (maxDuration - 15) * 1000;
   const rawBody = await req.text();
   const signature = req.headers.get('x-line-signature') || '';
 
@@ -23,7 +26,8 @@ export async function POST(req: NextRequest) {
   for (const event of events) {
     if (event.type !== 'message') continue;
 
-    // Only the allow-listed LINE user(s) may talk to this bot at all. Others get a 200 and silence.
+    // Only 1:1 chats, and only the allow-listed LINE user(s). Group/room events and others get a 200 and silence.
+    if (event.source?.type && event.source.type !== 'user') continue;
     const userId: string | undefined = event.source?.userId;
     if (!isAllowedUser(userId)) {
       console.warn('webhook: event from non-allowlisted user ignored');
@@ -42,8 +46,10 @@ export async function POST(req: NextRequest) {
 
     try {
       // Finance desk first: PDFs, armed photos, #fin / รีเชค / ตัดสินใจ: texts.
-      const intake = await intakeLineEvent(event);
+      const intake = await intakeLineEvent(event, deadline);
       if (intake.handled) {
+        // Schedule first: a failed reply must not cost the queued work.
+        if (intake.background) after(intake.background);
         if (intake.reply) {
           try {
             await replyMessage(replyToken, intake.reply);
@@ -51,7 +57,6 @@ export async function POST(req: NextRequest) {
             await pushMessages([intake.reply]); // reply token expired on a slow cold start
           }
         }
-        if (intake.background) after(intake.background);
         continue;
       }
 

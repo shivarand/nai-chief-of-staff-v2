@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gateReport, checkLine, allLines } from '../../lib/finance/provenance';
+import { gateReport, checkLine, allLines, renumberLines, numbersInText } from '../../lib/finance/provenance';
 import type { DocumentFactSheet, Line, Report, CalcLedgerEntry } from '../../lib/finance/types';
 import { ReportSchema } from '../../lib/finance/types';
 
@@ -109,4 +109,47 @@ test('gateReport removes bad lines everywhere and counts them', () => {
   assert.equal(r.report.sections[0].lines.length, 1);
   assert.equal(r.report.rm_said_vs_paper[0].paper_says_line, null);
   assert.equal(allLines(r.report).length, 3);
+});
+
+test('numbers stated in a bank line must be in its quote', () => {
+  assert.equal(checkLine(line({ tag: 'bank', text_th: 'วงเงิน 15,000,000 บาท 84 งวด', bank_evidence: { doc_id: 'D1', page: 2, quote: 'Limit 15,000,000 THB Tenor 84 months' } }), ctx), null);
+  assert.match(checkLine(line({ tag: 'bank', text_th: 'ค่าธรรมเนียม 0.5%', figure: { value: 0.5, unit: '%' }, bank_evidence: { doc_id: 'D1', page: 4, quote: 'ค่าธรรมเนียมจัดการ 1.0%' } }), ctx) ?? '', /not in the quoted evidence/);
+  assert.match(checkLine(line({ tag: 'bank', text_th: 'MRR-1.50%', bank_evidence: { doc_id: 'D1', page: 4, quote: 'MRR-1.00%' } }), ctx) ?? '', /not in the quoted evidence/);
+  // small integers (page numbers, counts) are not treated as figures
+  assert.equal(checkLine(line({ tag: 'bank', text_th: 'ข้อ 5.1 งวดแรกครบสิ้นเดือนที่เบิก', bank_evidence: { doc_id: 'D1', page: 2, quote: '5.1 First installment is due at the end of the calendar month of first drawdown' } }), ctx), null);
+});
+
+test('calc lines cannot cite an input or an index as the computed figure, nor state unbacked numbers', () => {
+  const amort: CalcLedgerEntry = { calc_id: 'c2', tool: 'amortization_check', inputs: { principal: 500_000, annual_rate_pct: 8, months: 36, stated_installment: 10_000 }, outputs: { installment_used: 10_000, computed_annuity_installment: 15_668.07, balance_after_term: 229_762.95, first_rows: [{ month: 1, opening: 500_000, interest: 3_333.33, principal: 6_666.67, closing: 493_333.33 }] }, formula: 'x', notes: [], called_by: 'analyst', key_outputs: [10_000, 15_668.07, 229_762.95, 3_333.33, 493_333.33] };
+  const c = { ...ctx, ledger: [...ledger, amort] };
+  assert.match(checkLine(line({ tag: 'calc', text_th: 'ค่างวดจริง 12,500 บาท/เดือน', calc_evidence: { calc_id: 'c2' } }), c) ?? '', /states no computed figure/);
+  assert.match(checkLine(line({ tag: 'calc', figure: { value: 500_000, unit: 'บาท' }, calc_evidence: { calc_id: 'c2' } }), c) ?? '', /does not match any computed output/);
+  assert.equal(checkLine(line({ tag: 'calc', text_th: 'เหลือเงินต้น 229,762.95 บาทเมื่อครบ 36 งวด', figure: { value: 229_762.95, unit: 'บาท' }, calc_evidence: { calc_id: 'c2' } }), c), null);
+  assert.equal(checkLine(line({ tag: 'calc', text_th: 'ค่างวดที่ถูกต้องคือ 15,668.07 ไม่ใช่ 10,000', calc_evidence: { calc_id: 'c2' } }), c), null);
+  assert.match(checkLine(line({ tag: 'calc', text_th: 'ค่างวด 15,668.07 ต่างจาก 12,000 ที่ RM บอก', calc_evidence: { calc_id: 'c2' } }), c) ?? '', /neither an output nor an input/);
+});
+
+test('free-text lists may only carry numbers that tagged lines, quotes or the ledger back', () => {
+  const ok = line({ id: 'L1', tag: 'calc', text_th: 'ค่างวด 11,102.05', figure: { value: 11102.05, unit: 'บาท' }, calc_evidence: { calc_id: 'c1' } });
+  const report: Report = {
+    mode: 'decision', title_th: 't', summary_lines: [], sections: [{ heading_th: 'h', lines: [ok] }], rm_said_vs_paper: [],
+    missing_documents: [], for_lawyer_or_auditor: [],
+    score_out_of_10: 6, stop_if: ['ค่างวดจริงเกิน 11,500', 'ถ้าธนาคารไม่ยืนยันฐานดอกเบี้ย'],
+    confirm_in_writing_first: [], case_file_updates: ['ค่างวด 11,102.05 ต่อเดือน (คำนวณ c1)', 'วงเงินรวม 18 ล้าน'], needs_from_nai: [],
+  };
+  const r = gateReport(report, ctx);
+  assert.deepEqual(r.report.stop_if, ['ถ้าธนาคารไม่ยืนยันฐานดอกเบี้ย']);
+  assert.deepEqual(r.report.case_file_updates, ['ค่างวด 11,102.05 ต่อเดือน (คำนวณ c1)']);
+  assert.equal(r.rejected.filter((x) => x.line_id.startsWith('list:')).length, 2);
+});
+
+test('renumberLines gives unique ids in traversal order', () => {
+  const l = (id: string) => line({ id, tag: 'told', told_evidence: { who: 'a', date: 'b' } });
+  const report: Report = { mode: 'doc_read', title_th: 't', summary_lines: [l('L5')], sections: [{ heading_th: 'h', lines: [l('L5'), l('L5')] }], rm_said_vs_paper: [{ topic: 'x', rm_said_line: l('L5'), paper_says_line: l('L5'), question_to_ask_th: 'q' }], missing_documents: [], for_lawyer_or_auditor: [], score_out_of_10: null, stop_if: [], confirm_in_writing_first: [], case_file_updates: [], needs_from_nai: [] };
+  const ids = allLines(renumberLines(report)).map((x) => x.id);
+  assert.deepEqual(ids, ['S1', 'L1', 'L2', 'R1a', 'R1b']);
+  assert.deepEqual(numbersInText('D1 หน้า 6 ข้อ 2.1 วงเงิน 15,000,000 บาท 7.05% 84 งวด'), [2.1, 15000000, 7.05]);
+  assert.deepEqual(numbersInText('วงเงิน 15 ล้านบาท ค่าธรรมเนียม 2.4M และ 500k'), [15000000, 2400000, 500000]);
+  // a bank line may say 15 ล้าน when the paper prints 15,000,000
+  assert.equal(checkLine(line({ tag: 'bank', text_th: 'วงเงิน 15 ล้านบาท', bank_evidence: { doc_id: 'D1', page: 2, quote: 'Limit 15,000,000 THB' } }), ctx), null);
 });

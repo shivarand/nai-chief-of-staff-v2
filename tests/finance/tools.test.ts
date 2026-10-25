@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CALCULATOR_TOOLS, executeCalculatorTool, newLedger, describeLedger } from '../../lib/finance/tools';
 
 test('every tool has a strict schema with all properties required and no $schema key', () => {
-  assert.equal(CALCULATOR_TOOLS.length, 11);
+  assert.equal(CALCULATOR_TOOLS.length, 12);
   for (const t of CALCULATOR_TOOLS) {
     assert.equal(t.strict, true, t.name);
     const s = t.input_schema as { type: string; properties: Record<string, unknown>; required?: string[]; additionalProperties?: boolean; $schema?: string };
@@ -12,6 +12,7 @@ test('every tool has a strict schema with all properties required and no $schema
     assert.equal(s.$schema, undefined);
     assert.deepEqual([...(s.required ?? [])].sort(), Object.keys(s.properties).sort(), `${t.name} required`);
     assert.ok(Object.keys(s.properties).includes('inputs_provenance'), `${t.name} provenance`);
+    assert.ok(!/"(minimum|maximum|multipleOf|minLength|maxLength|pattern)":/.test(JSON.stringify(s)), `${t.name} has constraints strict mode rejects`);
     assert.ok((t.description ?? '').length > 40);
   }
 });

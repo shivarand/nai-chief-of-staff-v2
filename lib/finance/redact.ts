@@ -46,8 +46,10 @@ interface Rule {
 
 const RULES: Rule[] = [
   { kind: 'EMAIL', pattern: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g },
-  // Thai national ID: 13 digits, usually 1-2345-67890-12-3
-  { kind: 'THAI_ID', pattern: /(?<!\d)\d[- ]?\d{4}[- ]?\d{5}[- ]?\d{2}[- ]?\d(?!\d)/g },
+  // Thai national ID: 13 digits, usually 1-2345-67890-12-3 (dots seen on some forms)
+  { kind: 'THAI_ID', pattern: /(?<!\d)\d[- .]?\d{4}[- .]?\d{5}[- .]?\d{2}[- .]?\d(?!\d)/g },
+  // Thai bank account in the common 3-1-5-1 layout with dots, e.g. 123.4.56789.0
+  { kind: 'ACCT', pattern: /(?<![\d.,])\d{3}\.\d\.\d{5}\.\d(?![\d.,])/g },
   // Payment card: 16 digits in groups of 4
   { kind: 'CARD', pattern: /(?<!\d)(?:\d{4}[- ]){3}\d{4}(?!\d)/g },
   // Thai phone: mobile 06/08/09 + 8 digits, landline 02-07 + 7 digits, optional +66
@@ -59,13 +61,22 @@ const RULES: Rule[] = [
   {
     kind: 'ACCT',
     pattern: /(?<![\d.,])\d(?:[- ]?\d){9,14}(?![\d.,])/g,
-    accept: (m, before, after) => !CURRENCY_AFTER.test(after) && !CURRENCY_BEFORE.test(before),
+    // A grouped number (dashes/spaces) next to a currency word is still an account; only a bare
+    // digit run gets the benefit of the doubt as an amount.
+    accept: (m, before, after) => /[- ]/.test(m) || (!CURRENCY_AFTER.test(after) && !CURRENCY_BEFORE.test(before)),
   },
 ];
 
+const THAI_DIGITS = /[\u0E50-\u0E59]/g;
+
+/** Thai numerals (๐-๙) become ASCII so the patterns below see them. */
+export function normalizeThaiDigits(text: string): string {
+  return (text ?? '').replace(THAI_DIGITS, (d) => String(d.charCodeAt(0) - 0x0e50));
+}
+
 export function redactIdentifiers(text: string, salt: string): RedactionResult {
   const counts: Record<IdentifierKind, number> = { EMAIL: 0, THAI_ID: 0, CARD: 0, PHONE: 0, ACCT: 0 };
-  let out = text ?? '';
+  let out = normalizeThaiDigits(text ?? '');
   for (const rule of RULES) {
     out = out.replace(rule.pattern, (match: string, offset: number, whole: string) => {
       const before = whole.slice(Math.max(0, offset - 12), offset);

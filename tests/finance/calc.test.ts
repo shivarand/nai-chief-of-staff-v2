@@ -13,6 +13,7 @@ import {
   effectiveRate,
   dateGap,
   runCalculator,
+  sumItems,
   CalcError,
 } from '../../lib/finance/calc';
 
@@ -162,4 +163,13 @@ test('registry dispatch and unknown tool', () => {
   assert.equal(r.tool, 'annuity_installment');
   assert.throws(() => runCalculator('nope', {}), CalcError);
   assert.throws(() => runCalculator('annuity_installment', null), CalcError);
+});
+
+test('sum_items adds included items and lists excluded ones', () => {
+  const r = sumItems({ items: [{ label: 'T/L', amount: 15_000_000, include: true }, { label: 'OD', amount: 3_000_000, include: true }, { label: 'FX pre-settlement', amount: 2_000_000, include: false }], unit: 'บาท' });
+  assert.equal(r.outputs.total, 18_000_000);
+  assert.equal(r.outputs.included_count, 2);
+  assert.deepEqual(r.outputs.excluded, [{ label: 'FX pre-settlement', amount: 2_000_000 }]);
+  assert.throws(() => sumItems({ items: [], unit: 'บาท' }), CalcError);
+  assert.throws(() => sumItems({ items: [{ label: 'x', amount: NaN, include: true }], unit: 'บาท' }), CalcError);
 });

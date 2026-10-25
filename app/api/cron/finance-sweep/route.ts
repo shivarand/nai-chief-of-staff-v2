@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sweep } from '@/lib/finance/store';
+import { bearerMatches } from '@/lib/auth';
 
 // Deletes expired encrypted run state, stale inbox items, old redelivery guards and
 // run metadata past its retention. Scheduled in vercel.json; CRON_SECRET protected.
 export async function GET(req: NextRequest) {
-  const authHeader = req.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!bearerMatches(req.headers.get('authorization'), process.env.CRON_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   try {
