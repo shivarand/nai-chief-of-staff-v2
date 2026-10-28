@@ -10,6 +10,8 @@
 //   - plain text while documents are waiting in the inbox     → the question for those documents
 //   - #fin สถานะ | ล้าง | ลบ | ช่วย | อ่าน                      → commands
 // Everything else stays with the ordinary chief-of-staff bot.
+// Results always go to LINE_USER_ID (Nai). A second allow-listed user may send documents and see
+// status/help; the run's report, progress and errors never go to them, only a one-line receipt.
 
 import { createHash } from 'crypto';
 import { getLineContentWithMeta, pushMessages } from '../line';
@@ -76,6 +78,15 @@ async function isArmed(): Promise<boolean> {
   if (!t) return false;
   return Date.now() - new Date(t).getTime() < ARM_MINUTES * 60_000;
 }
+
+/** Nai's LINE id: every result, progress line and error goes here, whoever sent the documents. */
+function primaryUserId(): string {
+  return process.env.LINE_USER_ID || '';
+}
+function isPrimary(userId: string): boolean {
+  return !!userId && userId === primaryUserId();
+}
+const NOT_FOR_HELPER = 'บัญชีนี้ส่งเอกสาร (PDF/รูป) และ #fin สถานะ/ช่วย ได้ครับ ผลจะส่งให้คุณ Nai โดยตรง คำถาม รีเชค ตัดสินใจ และการล้าง/ลบ ให้คุณ Nai สั่งเอง';
 
 function actorHash(userId: string): string {
   return createHash('sha256').update(userId).digest('hex').slice(0, 16);
@@ -150,6 +161,10 @@ export async function intakeLineEvent(event: LineMessageEvent, deadline: number 
     const needsQueue = intent.kind === 'none' || intent.kind === 'arm' || (intent.kind === 'command' && (intent.command === 'run' || intent.command === 'status'));
     const waiting = needsQueue ? await peekInbox() : [];
     const hasDocs = waiting.some((i) => i.kind !== 'text');
+
+    // A second allow-listed user (e.g. น้องเนย) can feed documents; only Nai can ask, re-check, decide, clear or delete.
+    const helperOnly = !isPrimary(userId) && (intent.kind === 'question' || (intent.kind === 'command' && intent.command !== 'help' && intent.command !== 'status') || (intent.kind === 'none' && hasDocs));
+    if (helperOnly) return { reply: NOT_FOR_HELPER, background: null, handled: true };
 
     if (intent.kind === 'none') {
       if (!hasDocs) return none;
@@ -241,15 +256,18 @@ async function collectThenRun(userId: string, lastMessageId: string, deadline: n
   const claimed = await drainInbox(MAX_DOCS_PER_RUN);
   if (!claimed.some((i) => i.kind !== 'text')) return;
   const runId = newRunId();
-  await safePush([`🏦 เริ่มอ่าน ${runId} · เอกสาร ${claimed.filter((i) => i.kind !== 'text').length} · ประมาณ 2–4 นาที`], userId);
+  const n = claimed.filter((i) => i.kind !== 'text').length;
+  await safePush([`🏦 เริ่มอ่าน ${runId} · เอกสาร ${n} · ประมาณ 2–4 นาที${isPrimary(userId) ? '' : ' (ส่งโดยผู้ช่วย)'}`], primaryUserId());
+  if (!isPrimary(userId)) await safePush([`🏦 เริ่มอ่าน ${runId} · เอกสาร ${n} · ผลจะส่งให้คุณ Nai`], userId);
   await executeRun({ runId, userId, question: '', mode: undefined, deadline, items: claimed });
 }
 
-/** Push to the allow-listed sender (never to the default user when someone else asked); never throws: LINE quota or a 5xx must not kill a run. */
-async function safePush(texts: string[], userId: string): Promise<boolean> {
+/** Push to one LINE user; never throws: LINE quota or a 5xx must not kill a run. */
+async function safePush(texts: string[], to: string): Promise<boolean> {
+  if (!to) return false;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      await pushMessages(texts, userId || process.env.LINE_USER_ID);
+      await pushMessages(texts, to);
       return true;
     } catch (e) {
       console.error('LINE push failed:', e instanceof Error ? e.message.slice(0, 80) : 'unknown');
@@ -273,7 +291,9 @@ export interface ExecuteArgs {
 /** Fetch queued documents from LINE, run the team, push the result, persist metadata. */
 export async function executeRun(args: ExecuteArgs): Promise<void> {
   const { runId, userId } = args;
-  const push = (texts: string[]) => safePush(texts, userId);
+  // Results, progress and errors go to Nai only; a helper who sent the documents gets a one-line receipt.
+  const push = (texts: string[]) => safePush(texts, primaryUserId());
+  const receipt = (text: string) => (isPrimary(userId) ? Promise.resolve(true) : safePush([text], userId));
   const items = args.items ?? (await drainInbox(MAX_DOCS_PER_RUN));
   const salt = newRedactionSalt();
   const question = redactIdentifiers(args.question, salt).text;
@@ -344,6 +364,7 @@ export async function executeRun(args: ExecuteArgs): Promise<void> {
         ? `❌ ${runId}: อ่านเอกสารไม่ได้เลย\n${problems.join('\n')}\nส่งไฟล์ใหม่แล้วพิมพ์ #fin อ่าน`
         : `${runId}: ไม่มีเอกสารหรือคำถามให้ทำครับ (ไฟล์อาจเริ่มอ่านไปแล้วในรอบก่อนหน้า)${problems.length ? `\nปัญหา: ${problems.join(', ')}` : ''}`,
     ]);
+    await receipt(`❌ ${runId}: อ่านเอกสารไม่ได้ แจ้งคุณ Nai แล้ว`);
     return;
   }
 
@@ -385,6 +406,7 @@ export async function executeRun(args: ExecuteArgs): Promise<void> {
     const note = saveStateNote(saved);
     if (note) out.push(note);
     if (!(await push(out))) await updateRun(runId, { error_code: 'push_failed' });
+    await receipt(`✅ ${runId} ส่งผลให้คุณ Nai แล้ว`);
 
     // The ordinary chief-of-staff memory gets a stub only: no figures, no document content.
     try {
@@ -412,6 +434,7 @@ export async function executeRun(args: ExecuteArgs): Promise<void> {
                 ? 'API ถูกจำกัดอัตราชั่วคราว รอสักครู่แล้วส่งใหม่'
                 : 'ข้อผิดพลาดภายใน ลองส่งใหม่';
     await push([`❌ ${runId} ไม่สำเร็จ: ${why}`]);
+    await receipt(`❌ ${runId} ไม่สำเร็จ แจ้งคุณ Nai แล้ว`);
   }
 }
 

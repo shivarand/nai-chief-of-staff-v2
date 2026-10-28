@@ -103,7 +103,7 @@ Stop reasons: `refusal` fails closed (category reported to Nai, nothing stored);
 
 **What is never stored anywhere we control**: document bytes, extracted text, the unredacted question, account / ID / card / phone numbers (redacted before the model, scrubbed after the model, scrubbed again before rendering and before encryption), guarantor identifiers, LINE user ids in the clear (hashed).
 
-**Access**: only `LINE_ALLOWED_USER_IDS` (default `LINE_USER_ID`) can talk to the bot at all; results are pushed only to `LINE_USER_ID`, never to the event's sender id; the LINE signature check is constant-time; redeliveries are dropped (`finance_seen`); the HTTP channel needs `FINANCE_API_SECRET`.
+**Access**: only `LINE_ALLOWED_USER_IDS` (default `LINE_USER_ID`) can talk to the bot at all; results, progress and errors are pushed only to `LINE_USER_ID` (Nai); a second allow-listed sender (e.g. น้องเนย) may send documents and use `#fin สถานะ/ช่วย`, gets a one-line receipt, and is refused questions, re-checks, decisions, `#fin ล้าง` and `#fin ลบ`; the LINE signature check is constant-time; redeliveries are dropped (`finance_seen`); the HTTP channel needs `FINANCE_API_SECRET`.
 
 **Guard rails** (both channels): `FINANCE_ENABLED` kill switch, `FINANCE_MAX_RUNS_PER_DAY`, `FINANCE_DAILY_USD_CAP` (failed runs count their spend too), 20 MB per PDF and 22 MB raw per run (base64 inflation keeps the request under the 32 MB API limit), 100 pages per PDF, 12 documents per run, 7-day state TTL counted from the first save (`#fin ลบ` deletes now), 90-day metadata retention, nightly sweep from the morning cron. The bot answers only in 1:1 chats; group and room events are ignored.
 
@@ -197,7 +197,7 @@ tests/finance/*.test.ts         53 tests: calculators, redaction, crypto, gate, 
 ## 10. Decisions only Nai can make
 
 1. Anthropic retention: request zero-data-retention for the org/workspace, and confirm `claude-opus-5-5` is served under it.
-2. Keep encrypted run state 24 h (default), longer, or not at all (`FINANCE_STATE_TTL_HOURS=0`).
-3. Whether `น้องเนย` is allow-listed while covering finance, and whether she may start runs or only ask follow-ups.
+2. Keep encrypted run state 7 days (default `FINANCE_STATE_TTL_HOURS=168`), longer to cover the turnaround, or not at all (`FINANCE_STATE_TTL_HOURS=0`).
+3. Whether `น้องเนย` is allow-listed while covering finance (code: she can send documents, which auto-run after the collection window with results to Nai; she cannot ask, re-check, decide, clear or delete).
 4. Whether to strip the loan amounts from `lib/facts.ts` now (recommended; the finance desk never reads that file, but the general bot does).
 5. Which real document set is the calibration run.
