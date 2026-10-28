@@ -78,3 +78,9 @@ test('Thai numerals, dotted accounts and grouped numbers next to currency words'
   assert.equal(d.total, 0);
   assert.ok(d.text.includes('15,000,000'));
 });
+
+test('redacts landlines written 0-2xxx-xxxx and 0 2xxx xxxx', () => {
+  const r = redactIdentifiers('โทร 0-2123-4567 หรือ 0 2123 4567 หรือ 0-81-234-5678', salt);
+  assert.equal(r.counts.PHONE, 3, JSON.stringify(r));
+  assert.ok(!r.text.includes('2123'));
+});

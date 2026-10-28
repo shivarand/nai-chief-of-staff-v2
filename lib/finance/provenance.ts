@@ -3,8 +3,8 @@
 // The model can forget a rule; code cannot. Before anything is verified or rendered,
 // every line in a report is checked here:
 //   bank    → must cite a document id and page that exist in this run, with a quote, and
-//             every number the line states must appear in that quote (and on the page's
-//             text layer when there is one).
+//             every number the line states must appear in that quote; on a page with a real
+//             text layer at least one quoted figure must be on that page.
 //   told    → must name who and a date.
 //   calc    → calc_id must be in this run's calculator ledger; the figure, and every number
 //             the line states, must match a computed output (or an input) of that entry.
@@ -18,7 +18,7 @@
 
 import type { CalcLedgerEntry, DocumentFactSheet, InputDocument, Line, Report } from './types';
 import { containsIdentifier } from './redact';
-import { quoteDigitsOnPage } from './pdf';
+import { quoteDigitsOnPageAny } from './pdf';
 
 export interface GateRejection {
   line_id: string;
@@ -108,8 +108,10 @@ export function checkLine(line: Line, ctx: GateContext): string | null {
       for (const n of toCheck) {
         if (!numberInQuote(n, ev.quote)) return `the figure ${n} is not in the quoted evidence from ${ev.doc_id} page ${ev.page}; quote the passage that carries it or change the tag`;
       }
+      // Pages with a real text layer: a quote none of whose figures appear on the page is not a quote.
+      // (Partial layers and column splits are left to the verifier, which gets the per-line hint.)
       const pageText = ctx.documents?.find((d) => d.doc_id === ev.doc_id)?.pageTexts?.[ev.page - 1];
-      if (quoteDigitsOnPage(ev.quote, pageText) === false) return `the numbers in the quote do not appear on page ${ev.page} of ${ev.doc_id} (check the page or the figure)`;
+      if (quoteDigitsOnPageAny(ev.quote, pageText) === false) return `none of the numbers in the quote appear on page ${ev.page} of ${ev.doc_id} (check the page or the figure)`;
       return null;
     }
     case 'told': {

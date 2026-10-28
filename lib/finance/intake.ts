@@ -14,8 +14,8 @@
 import { createHash } from 'crypto';
 import { getLineContentWithMeta, pushMessages } from '../line';
 import { saveConversation } from '../memory';
-import { RunFailedError, runFinanceTeam, type DocRef, type PriorState } from './team';
-import { ModelRefusal, classifyRunError, type RunErrorCode } from './llm';
+import { runFinanceTeam, type DocRef, type PriorState } from './team';
+import { ModelRefusal } from './llm';
 import { inspectPdf } from './pdf';
 import { redactIdentifiers, newRedactionSalt } from './redact';
 import type { InputDocument, Mode } from './types';
@@ -28,11 +28,16 @@ import {
   createRun,
   deleteAllState,
   drainInbox,
+  encryptionKeyStatus,
+  hasActiveRun,
   latestInboxTime,
   loadLatestState,
   newRunId,
   peekInbox,
+  recordRunDone,
+  recordRunFailed,
   saveRunState,
+  saveStateNote,
   sumCostSince,
   updateRun,
   type InboxItem,
@@ -101,14 +106,18 @@ export async function intakeLineEvent(event: LineMessageEvent, deadline: number 
 
   if (m.type === 'file') {
     if (!isPdfFileName(m.fileName)) {
+      // Not finance input. Other file types keep their old route (the webhook decides) unless the
+      // desk is armed, in which case Nai probably meant to send a document.
+      if (!(await isArmed())) return none;
       return { reply: 'ทีมการเงินรับเฉพาะ PDF และรูปภาพครับ (ไฟล์ Excel/Word ให้ส่งเป็น PDF ก่อน)', background: null, handled: true };
     }
     if ((m.fileSize ?? 0) > MAX_PDF_BYTES) {
       return { reply: `ไฟล์ใหญ่เกิน ${Math.round(MAX_PDF_BYTES / 1024 / 1024)} MB ครับ แบ่งไฟล์หรือลดความละเอียดแล้วส่งใหม่`, background: null, handled: true };
     }
-    // File names from RMs can carry customer names or account numbers: shown in the reply, never stored.
+    // File names from RMs can carry account numbers: redacted before they are shown or kept.
+    // The redacted label lives in the inbox until the run claims it, then only inside the encrypted state.
     const label = redactIdentifiers(sanitizeLabel(m.fileName, 'document.pdf'), newRedactionSalt()).text;
-    if (!(await addToInbox({ message_id: m.id, kind: 'file', label: null, text: null }))) return { reply: INBOX_UNAVAILABLE, background: null, handled: true };
+    if (!(await addToInbox({ message_id: m.id, kind: 'file', label, text: null }))) return { reply: INBOX_UNAVAILABLE, background: null, handled: true };
     const queued = await peekInbox();
     const docCount = queued.filter((i) => i.kind !== 'text').length;
     return {
@@ -136,7 +145,10 @@ export async function intakeLineEvent(event: LineMessageEvent, deadline: number 
 
   if (m.type === 'text') {
     const intent = classifyText(m.text ?? '');
-    const waiting = await peekInbox();
+    // Questions and most commands do not need the queue; ordinary chat (the common case) does,
+    // because plain text while documents wait is the question for them.
+    const needsQueue = intent.kind === 'none' || intent.kind === 'arm' || (intent.kind === 'command' && (intent.command === 'run' || intent.command === 'status'));
+    const waiting = needsQueue ? await peekInbox() : [];
     const hasDocs = waiting.some((i) => i.kind !== 'text');
 
     if (intent.kind === 'none') {
@@ -222,22 +234,22 @@ async function collectThenRun(userId: string, lastMessageId: string, deadline: n
   if (!items.some((i) => i.kind !== 'text')) return; // only an arm marker; nothing to read
   const gate = await checkCaps();
   if (gate) {
-    await safePush([`${gate}\nไฟล์ยังค้างอยู่ในคิว พิมพ์ #fin อ่าน เมื่อพร้อม`]);
+    await safePush([`${gate}\nไฟล์ยังค้างอยู่ในคิว พิมพ์ #fin อ่าน เมื่อพร้อม`], userId);
     return;
   }
   // DELETE ... RETURNING: only one invocation wins these rows, even if a typed question races us.
   const claimed = await drainInbox(MAX_DOCS_PER_RUN);
   if (!claimed.some((i) => i.kind !== 'text')) return;
   const runId = newRunId();
-  await safePush([`🏦 เริ่มอ่าน ${runId} · เอกสาร ${claimed.filter((i) => i.kind !== 'text').length} · ประมาณ 2–4 นาที`]);
+  await safePush([`🏦 เริ่มอ่าน ${runId} · เอกสาร ${claimed.filter((i) => i.kind !== 'text').length} · ประมาณ 2–4 นาที`], userId);
   await executeRun({ runId, userId, question: '', mode: undefined, deadline, items: claimed });
 }
 
-/** Push that never throws: LINE quota or a 5xx must not kill a run. */
-async function safePush(texts: string[]): Promise<boolean> {
+/** Push to the allow-listed sender (never to the default user when someone else asked); never throws: LINE quota or a 5xx must not kill a run. */
+async function safePush(texts: string[], userId: string): Promise<boolean> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      await pushMessages(texts);
+      await pushMessages(texts, userId || process.env.LINE_USER_ID);
       return true;
     } catch (e) {
       console.error('LINE push failed:', e instanceof Error ? e.message.slice(0, 80) : 'unknown');
@@ -261,14 +273,23 @@ export interface ExecuteArgs {
 /** Fetch queued documents from LINE, run the team, push the result, persist metadata. */
 export async function executeRun(args: ExecuteArgs): Promise<void> {
   const { runId, userId } = args;
+  const push = (texts: string[]) => safePush(texts, userId);
   const items = args.items ?? (await drainInbox(MAX_DOCS_PER_RUN));
   const salt = newRedactionSalt();
   const question = redactIdentifiers(args.question, salt).text;
   const newItems = items.filter((i) => i.kind !== 'text');
   const leftover = (await peekInbox()).filter((i) => i.kind !== 'text').length;
 
-  // Follow-ups and re-checks continue from the last stored run.
-  const prior = newItems.length === 0 || args.mode === 'recheck' ? (await loadLatestState())?.state ?? null : null;
+  // A follow-up typed while another run is still reading would be answered against the
+  // previous run's context: say so instead of guessing.
+  if (newItems.length === 0 && (await hasActiveRun())) {
+    await push([`${runId}: มีงานกำลังอ่านอยู่ รอผลงานนั้นก่อน แล้วค่อยถามต่อครับ`]);
+    return;
+  }
+
+  // Every run continues from the last stored state (this is the working case file). The analyst
+  // is told to say so and not reuse figures when the stored matter differs from the question.
+  const prior = (await loadLatestState())?.state ?? null;
   const idOffset = prior?.factSheets.length ?? 0;
 
   const docs: InputDocument[] = [];
@@ -287,14 +308,16 @@ export async function executeRun(args: ExecuteArgs): Promise<void> {
       docs.push(r.doc);
       totalBytes += r.doc.bytes.length;
     } else {
-      problems.push(`${item.kind === 'file' ? 'PDF' : 'รูป'}: ${r.problem}`);
+      problems.push(`${item.label ?? (item.kind === 'file' ? 'PDF' : 'รูป')}: ${r.problem}`);
       n -= 1;
     }
   }
 
   // Re-attach the earlier run's documents (if LINE still serves them) so the verifier sees pages, not just quotes.
+  // Skipped when new documents came with a question, to keep that run's context on the new pages.
   const priorDocuments: InputDocument[] = [];
-  for (const ref of prior?.docRefs ?? []) {
+  const reattach = prior && (docs.length === 0 || args.mode === 'recheck');
+  for (const ref of reattach ? (prior?.docRefs ?? []) : []) {
     if (!ref.line_message_id) continue;
     try {
       const { buffer, contentType } = await getLineContentWithMeta(ref.line_message_id);
@@ -314,13 +337,21 @@ export async function executeRun(args: ExecuteArgs): Promise<void> {
   if (leftover > 0) problems.push(`อีก ${leftover} ไฟล์ยังค้างอยู่ในคิว (สูงสุด ${MAX_DOCS_PER_RUN} ต่อรอบ) พิมพ์ #fin อ่าน เพื่อรอบถัดไป`);
 
   if (!docs.length && !prior && !question) {
-    // Nothing claimed and nothing to answer: a racing invocation already took the files.
-    if (!args.items) await safePush([`${runId}: ไม่มีเอกสารหรือคำถามให้ทำครับ${problems.length ? `\nปัญหา: ${problems.join(', ')}` : ''}`]);
+    // Nothing readable and nothing to answer. Nai is told why (a password-protected PDF, an
+    // expired LINE file, a racing invocation that already took the files) and the queue is empty.
+    await push([
+      newItems.length
+        ? `❌ ${runId}: อ่านเอกสารไม่ได้เลย\n${problems.join('\n')}\nส่งไฟล์ใหม่แล้วพิมพ์ #fin อ่าน`
+        : `${runId}: ไม่มีเอกสารหรือคำถามให้ทำครับ (ไฟล์อาจเริ่มอ่านไปแล้วในรอบก่อนหน้า)${problems.length ? `\nปัญหา: ${problems.join(', ')}` : ''}`,
+    ]);
     return;
   }
 
+  // A bad encryption key is reported before the model is paid for, not after.
+  const keyStatus = encryptionKeyStatus();
+  if (keyStatus === 'bad_key') await push([`⚠️ FINANCE_ENCRYPTION_KEY ไม่ถูกต้อง (ต้องเป็น 32 ไบต์ base64) งานนี้จะรันแต่ไม่ถูกเก็บไว้สำหรับถามต่อ`]);
+
   await createRun({ id: runId, channel: 'line', actor_hash: actorHash(userId), doc_count: docs.length, doc_sha256: docs.map((d) => d.sha256) });
-  await updateRun(runId, { status: 'running' });
 
   try {
     const result = await runFinanceTeam({
@@ -332,11 +363,12 @@ export async function executeRun(args: ExecuteArgs): Promise<void> {
       forceMode: args.mode,
       budgetMs: args.deadline ? Math.max(60_000, args.deadline - Date.now() - 25_000) : undefined,
       onProgress: async (t) => {
-        await safePush([t]); // progress is best effort
+        await push([t]); // progress is best effort
       },
     });
 
-    // Persist first, push second: a LINE hiccup must not lose a finished report.
+    // Persist first, push second: a LINE hiccup must not lose a finished report. Persistence
+    // itself never throws (a bad key or a DB error is reported in the message, not fatal).
     const state: PriorState = {
       factSheets: result.factSheets,
       report: result.report,
@@ -346,42 +378,27 @@ export async function executeRun(args: ExecuteArgs): Promise<void> {
       firstStoredAt: prior?.firstStoredAt,
     };
     const saved = await saveRunState(runId, state);
-    const v = result.verification;
-    await updateRun(runId, {
-      status: 'done',
-      mode: result.mode,
-      pages_total: result.factSheets.reduce((a, s) => a + (s.pages_total || 0), 0),
-      model: process.env.FINANCE_MODEL || 'claude-opus-5-5',
-      usage: result.usage,
-      cost_usd: Number(result.costUsd.toFixed(4)),
-      duration_ms: result.durationMs,
-      stages: result.stages,
-      gate_dropped: result.gateRejections.length,
-      verifier_pass: v ? v.verdicts.filter((x) => x.verdict === 'pass').length : null,
-      verifier_fix: v ? v.verdicts.filter((x) => x.verdict === 'fix').length : null,
-      verifier_strike: v ? v.verdicts.filter((x) => x.verdict === 'strike').length : null,
-      verifier_skipped: result.verifierSkippedReason,
-    });
+    await recordRunDone(result);
 
     const out = [...result.messages];
     if (problems.length) out.push(`⚠️ ไม่ได้อ่าน: ${problems.join(' · ')}`);
-    if (saved === 'no_key') out.push('(ไม่ได้เก็บผลไว้สำหรับถามต่อ เพราะยังไม่ได้ตั้ง FINANCE_ENCRYPTION_KEY)');
-    if (!(await safePush(out))) await updateRun(runId, { error_code: 'push_failed' });
+    const note = saveStateNote(saved);
+    if (note) out.push(note);
+    if (!(await push(out))) await updateRun(runId, { error_code: 'push_failed' });
 
     // The ordinary chief-of-staff memory gets a stub only: no figures, no document content.
-    await saveConversation(
-      `[finance ${runId}] ${result.mode}, ${docs.length} document(s)`,
-      `[finance ${runId}] delivered${result.report.score_out_of_10 !== null ? `, score ${result.report.score_out_of_10}/10` : ''}; details stay in the finance desk`,
-      'finance',
-      'planet',
-    );
+    try {
+      await saveConversation(
+        `[finance ${runId}] ${result.mode}, ${docs.length} document(s)`,
+        `[finance ${runId}] delivered${result.report.score_out_of_10 !== null ? `, score ${result.report.score_out_of_10}/10` : ''}; details stay in the finance desk`,
+        'finance',
+        'planet',
+      );
+    } catch (e) {
+      console.error('finance memory stub failed:', e instanceof Error ? e.name : 'unknown');
+    }
   } catch (err) {
-    const failed = err instanceof RunFailedError ? err : null;
-    const code: RunErrorCode = failed ? failed.code : classifyRunError(err);
-    const cause = failed ? failed.cause : err;
-    console.error('finance run failed:', runId, code, cause instanceof Error ? cause.name : typeof cause);
-    // Spend on a failed run still counts toward the daily cap.
-    await updateRun(runId, { status: code === 'refused' ? 'refused' : 'failed', error_code: code, usage: failed?.usage ?? null, cost_usd: failed ? Number(failed.costUsd.toFixed(4)) : null, stages: failed?.stages ?? null });
+    const { code, cause } = await recordRunFailed(runId, err);
     const why =
       code === 'refused'
         ? `โมเดลปฏิเสธ (${cause instanceof ModelRefusal ? cause.category ?? 'ไม่ระบุหมวด' : 'ไม่ระบุหมวด'}) ลองส่งเฉพาะหน้าที่เกี่ยวข้อง`
@@ -394,7 +411,7 @@ export async function executeRun(args: ExecuteArgs): Promise<void> {
               : code === 'rate_limited'
                 ? 'API ถูกจำกัดอัตราชั่วคราว รอสักครู่แล้วส่งใหม่'
                 : 'ข้อผิดพลาดภายใน ลองส่งใหม่';
-    await safePush([`❌ ${runId} ไม่สำเร็จ: ${why}`]);
+    await push([`❌ ${runId} ไม่สำเร็จ: ${why}`]);
   }
 }
 

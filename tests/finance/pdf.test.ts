@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inspectPdf, quoteDigitsOnPage, looksEncrypted } from '../../lib/finance/pdf';
+import { inspectPdf, quoteDigitsOnPage, quoteDigitsOnPageAny, hasSubstantialTextLayer, looksEncrypted } from '../../lib/finance/pdf';
 import { makeSimplePdf, SYNTHETIC_APPROVAL_PAGES } from './helpers/pdf';
 
 test('inspectPdf reports pages and text layer', async () => {
@@ -27,4 +27,21 @@ test('quoteDigitsOnPage', () => {
   assert.equal(quoteDigitsOnPage('ไม่มีตัวเลขในนี้', page), null);
   assert.equal(quoteDigitsOnPage('15,000,000', ''), null);
   assert.equal(quoteDigitsOnPage('15,000,000', undefined), null);
+});
+
+test('quoteDigitsOnPageAny: gate-grade check only on a substantial text layer, fails only when nothing matches', () => {
+  const header = 'DEMO BANK  Page 1 of 3  Ref 2569/0456'; // a stamped scan with an OCR header only
+  assert.equal(hasSubstantialTextLayer(header), false);
+  assert.equal(quoteDigitsOnPageAny('วงเงิน 15,000,000 บาท', header), null);
+  const full = 'Facility 1 Term Loan Limit 15,000,000 THB Tenor 84 months Interest MRR - 1.00% Installment 215,000 THB per month. '.repeat(3);
+  assert.equal(hasSubstantialTextLayer(full), true);
+  assert.equal(quoteDigitsOnPageAny('วงเงิน 15,000,000 บาท 999 งวด', full), true); // one figure found is enough for the gate
+  assert.equal(quoteDigitsOnPageAny('วงเงิน 16,000,000 บาท 999 งวด', full), false); // nothing found → fabricated quote
+  assert.equal(quoteDigitsOnPageAny('no digits here', full), null);
+});
+
+test('inspectPdf normalises Thai numerals on the text layer', async () => {
+  const pdf = makeSimplePdf([['Limit 15,000,000 THB']]);
+  const info = await inspectPdf(pdf);
+  assert.ok(info && info.pageTexts[0].includes('15,000,000'));
 });

@@ -153,3 +153,20 @@ test('renumberLines gives unique ids in traversal order', () => {
   // a bank line may say 15 ล้าน when the paper prints 15,000,000
   assert.equal(checkLine(line({ tag: 'bank', text_th: 'วงเงิน 15 ล้านบาท', bank_evidence: { doc_id: 'D1', page: 2, quote: 'Limit 15,000,000 THB' } }), ctx), null);
 });
+
+test('bank line page check: partial OCR layer never rejects; a full text layer with none of the figures does', () => {
+  const sheet: DocumentFactSheet = { ...bankDoc, doc_id: 'D1', pages_total: 2 };
+  const mk = (page: number, quote: string): Line => ({
+    id: 'B', tag: 'bank', text_th: 'วงเงิน 15,000,000 บาท', figure: { value: 15_000_000, unit: 'บาท' },
+    bank_evidence: { doc_id: 'D1', page, quote }, told_evidence: null, calc_evidence: null, assume_evidence: null, conflict_evidence: null,
+  });
+  const full = 'Facility 1 Term Loan Limit 15,000,000 THB Tenor 84 months Interest MRR - 1.00% Installment 215,000 THB per month. '.repeat(3);
+  const doc = { doc_id: 'D1', label: 'x', mime: 'application/pdf' as const, bytes: Buffer.alloc(0), sha256: 'a', pages: 2, pageTexts: ['DEMO BANK Page 1 of 2 Ref 2569/0456', full] };
+  const pageCtx = { factSheets: [sheet], ledger: [], documents: [doc] };
+  assert.equal(checkLine(mk(1, 'วงเงิน 15,000,000 บาท'), pageCtx), null); // header-only OCR layer: not judged by code
+  assert.equal(checkLine(mk(2, 'วงเงิน 15,000,000 บาท 999 งวด'), pageCtx), null); // one figure on the page is enough
+  const bad = { ...mk(2, 'วงเงิน 15,000,000 บาท'), text_th: 'วงเงิน 15,000,000 บาท', bank_evidence: { doc_id: 'D1', page: 2, quote: 'ยอด 15,000,000' } };
+  assert.equal(checkLine(bad, pageCtx), null);
+  const fabricated = { ...bad, text_th: 'วงเงิน 16,500,000 บาท', figure: { value: 16_500_000, unit: 'บาท' }, bank_evidence: { doc_id: 'D1', page: 2, quote: 'วงเงิน 16,500,000 บาท' } };
+  assert.match(checkLine(fabricated, pageCtx) ?? '', /none of the numbers/);
+});

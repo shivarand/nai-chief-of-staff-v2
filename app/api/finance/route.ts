@@ -13,10 +13,10 @@
 // scans go through LINE.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { timingSafeEqual } from 'crypto';
-import { RunFailedError, runFinanceTeam, type PriorState } from '@/lib/finance/team';
-import { ModelRefusal, classifyRunError } from '@/lib/finance/llm';
-import { createRun, listRuns, loadLatestState, newRunId, saveRunState, updateRun } from '@/lib/finance/store';
+import { bearerMatches } from '@/lib/auth';
+import { runFinanceTeam, type PriorState } from '@/lib/finance/team';
+import { ModelRefusal } from '@/lib/finance/llm';
+import { createRun, encryptionKeyStatus, listRuns, loadLatestState, newRunId, recordRunDone, recordRunFailed, saveRunState } from '@/lib/finance/store';
 import { MAX_DOCS_PER_RUN, MAX_TOTAL_BYTES, buildDocument, checkCaps, isFinanceEnabled } from '@/lib/finance/intake';
 import { sanitizeLabel } from '@/lib/finance/triggers';
 import { MODES, type InputDocument, type Mode } from '@/lib/finance/types';
@@ -24,13 +24,15 @@ import { MODES, type InputDocument, type Mode } from '@/lib/finance/types';
 export const maxDuration = 300;
 
 function authorized(req: NextRequest): boolean {
-  const secret = process.env.FINANCE_API_SECRET;
-  if (!secret) return false;
-  const header = req.headers.get('authorization') || '';
-  const given = header.startsWith('Bearer ') ? header.slice(7) : '';
-  const a = Buffer.from(given);
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return bearerMatches(req.headers.get('authorization'), process.env.FINANCE_API_SECRET);
+}
+
+// Buffer.from(str, 'base64') never throws: it silently decodes garbage. Check the alphabet first.
+const BASE64_RE = /^[A-Za-z0-9+/]*={0,2}$/;
+function decodeBase64(input: string): Buffer | null {
+  const clean = input.replace(/\s+/g, '');
+  if (!clean || !BASE64_RE.test(clean) || clean.length % 4 === 1) return null;
+  return Buffer.from(clean, 'base64');
 }
 
 export async function GET(req: NextRequest) {
@@ -75,10 +77,8 @@ export async function POST(req: NextRequest) {
   let totalBytes = 0;
   for (const d of inputDocs) {
     const docId = `D${n + 1}`;
-    let bytes: Buffer;
-    try {
-      bytes = Buffer.from(d.base64 ?? '', 'base64');
-    } catch {
+    const bytes = decodeBase64(d.base64 ?? '');
+    if (!bytes) {
       problems.push(`${docId}: bad base64`);
       continue;
     }
@@ -102,28 +102,14 @@ export async function POST(req: NextRequest) {
   if (!docs.length && !question && !prior) return NextResponse.json({ error: 'nothing to do', problems }, { status: 400 });
 
   const runId = newRunId();
+  const keyStatus = encryptionKeyStatus();
   await createRun({ id: runId, channel: 'http', actor_hash: 'http', doc_count: docs.length, doc_sha256: docs.map((d) => d.sha256) });
-  await updateRun(runId, { status: 'running' });
 
   try {
     const result = await runFinanceTeam({ runId, question, documents: docs, prior, forceMode: body.mode, budgetMs: Math.max(60_000, startedAt + (maxDuration - 20) * 1000 - Date.now()) });
+    // Persistence never throws; a failure is reported in stateSaved, the report is still returned.
     const saved = await saveRunState(runId, { factSheets: result.factSheets, report: result.report, ledger: result.ledger, renderedSummary: result.messages[0] ?? null, docRefs: result.docRefs, firstStoredAt: prior?.firstStoredAt });
-    const v = result.verification;
-    await updateRun(runId, {
-      status: 'done',
-      mode: result.mode,
-      pages_total: result.factSheets.reduce((a, s) => a + (s.pages_total || 0), 0),
-      model: process.env.FINANCE_MODEL || 'claude-opus-5-5',
-      usage: result.usage,
-      cost_usd: Number(result.costUsd.toFixed(4)),
-      duration_ms: result.durationMs,
-      stages: result.stages,
-      gate_dropped: result.gateRejections.length,
-      verifier_pass: v ? v.verdicts.filter((x) => x.verdict === 'pass').length : null,
-      verifier_fix: v ? v.verdicts.filter((x) => x.verdict === 'fix').length : null,
-      verifier_strike: v ? v.verdicts.filter((x) => x.verdict === 'strike').length : null,
-      verifier_skipped: result.verifierSkippedReason,
-    });
+    await recordRunDone(result);
     return NextResponse.json({
       runId,
       mode: result.mode,
@@ -139,14 +125,11 @@ export async function POST(req: NextRequest) {
       stages: result.stages,
       verifierSkippedReason: result.verifierSkippedReason,
       stateSaved: saved,
+      encryptionKey: keyStatus,
       problems,
     });
   } catch (err) {
-    const failed = err instanceof RunFailedError ? err : null;
-    const code = failed ? failed.code : classifyRunError(err);
-    const cause = failed ? failed.cause : err;
-    console.error('finance http run failed:', runId, code, cause instanceof Error ? cause.name : typeof cause);
-    await updateRun(runId, { status: code === 'refused' ? 'refused' : 'failed', error_code: code, usage: failed?.usage ?? null, cost_usd: failed ? Number(failed.costUsd.toFixed(4)) : null, stages: failed?.stages ?? null });
+    const { code, cause } = await recordRunFailed(runId, err);
     return NextResponse.json({ runId, error: code, category: cause instanceof ModelRefusal ? cause.category : undefined }, { status: code === 'rate_limited' ? 429 : 500 });
   }
 }

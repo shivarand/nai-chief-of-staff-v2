@@ -52,10 +52,11 @@ const RULES: Rule[] = [
   { kind: 'ACCT', pattern: /(?<![\d.,])\d{3}\.\d\.\d{5}\.\d(?![\d.,])/g },
   // Payment card: 16 digits in groups of 4
   { kind: 'CARD', pattern: /(?<!\d)(?:\d{4}[- ]){3}\d{4}(?!\d)/g },
-  // Thai phone: mobile 06/08/09 + 8 digits, landline 02-07 + 7 digits, optional +66
+  // Thai phone: mobile 06/08/09 + 8 digits, landline 02-07 + 7 digits, optional +66.
+  // The leading 0 may be separated from the area code ("0-2123-4567", "0 2123 4567").
   {
     kind: 'PHONE',
-    pattern: /(?<![\d+])(?:\+66[- ]?|0)(?:[689]\d[- ]?\d{3}[- ]?\d{4}|[2-7][- ]?\d{3}[- ]?\d{4})(?!\d)/g,
+    pattern: /(?<![\d+])(?:\+66[- ]?|0[- ]?)(?:[689]\d[- ]?\d{3}[- ]?\d{4}|[2-7][- ]?\d{3}[- ]?\d{4})(?!\d)/g,
   },
   // Bank account / contract / reference numbers: 10–15 digits, optional dashes or spaces
   {

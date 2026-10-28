@@ -8,7 +8,7 @@
 // unpdf is a serverless-friendly build of pdf.js. Any failure degrades to "unknown"
 // rather than blocking the run.
 
-import { extractText, getDocumentProxy } from 'unpdf';
+import { normalizeThaiDigits } from './redact';
 
 export interface PdfInspection {
   pages: number;
@@ -28,9 +28,13 @@ export function looksEncrypted(buffer: Buffer): boolean {
 
 export async function inspectPdf(buffer: Buffer): Promise<PdfInspection | null> {
   try {
+    // Loaded on demand: the webhook imports this module for every LINE message, and pdf.js
+    // should not be part of that cold start.
+    const { extractText, getDocumentProxy } = await import('unpdf');
     const pdf = await getDocumentProxy(new Uint8Array(buffer));
     const { totalPages, text } = await extractText(pdf, { mergePages: false });
-    const pageTexts = (text as string[]).map((t) => (t ?? '').replace(/​/g, ''));
+    // Thai numerals (๑๕,๐๐๐) become ASCII so the digit checks below see them.
+    const pageTexts = (text as string[]).map((t) => normalizeThaiDigits((t ?? '').replace(/​/g, '')));
     return {
       pages: totalPages,
       encrypted: false,
@@ -58,10 +62,16 @@ function digitGroups(s: string): string[] {
   return out;
 }
 
+/** A page whose text layer is more than a stamp or a header: enough text and several figures on it. */
+export function hasSubstantialTextLayer(pageText: string | undefined): boolean {
+  if (!pageText) return false;
+  return pageText.trim().length >= 200 && digitGroups(pageText).length >= 3;
+}
+
 /**
  * Soft evidence check: do the digit groups of a quoted passage appear on the page's text
  * layer? Returns null when the page has no usable text or the quote has no digits, so a
- * scanned page never fails the check by default.
+ * scanned page never fails the check by default. Used as a hint for the verifier.
  */
 export function quoteDigitsOnPage(quote: string, pageText: string | undefined): boolean | null {
   if (!pageText || pageText.trim().length < 20) return null;
@@ -69,4 +79,18 @@ export function quoteDigitsOnPage(quote: string, pageText: string | undefined): 
   if (!groups.length) return null;
   const haystack = pageText.replace(/\D/g, '');
   return groups.every((g) => haystack.includes(g));
+}
+
+/**
+ * Hard evidence check used by the provenance gate: only on a page with a substantial text
+ * layer, and it fails only when NONE of the quote's figures appear on that page. A partial
+ * OCR layer (a stamped scan with an OCR'd header), a figure split across columns by the
+ * text extractor, or a formatting difference must not strip a correct bank line.
+ */
+export function quoteDigitsOnPageAny(quote: string, pageText: string | undefined): boolean | null {
+  if (!hasSubstantialTextLayer(pageText)) return null;
+  const groups = digitGroups(quote);
+  if (!groups.length) return null;
+  const haystack = pageText!.replace(/\D/g, '');
+  return groups.some((g) => haystack.includes(g));
 }

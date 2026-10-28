@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
           try {
             await replyMessage(replyToken, intake.reply);
           } catch {
-            await pushMessages([intake.reply]); // reply token expired on a slow cold start
+            await pushMessages([intake.reply], userId); // reply token expired on a slow cold start
           }
         }
         continue;
@@ -63,8 +63,9 @@ export async function POST(req: NextRequest) {
       if (event.message.type === 'text') {
         userMessage = event.message.text;
         messageType = 'text';
-      } else if (event.message.type === 'audio') {
-        // Voice messages go through AssemblyAI asynchronously.
+      } else if (event.message.type === 'audio' || event.message.type === 'file') {
+        // Voice messages and non-PDF file attachments go through AssemblyAI asynchronously
+        // (PDFs were taken by the finance desk above).
         messageType = 'voice';
 
         try {

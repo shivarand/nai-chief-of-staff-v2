@@ -181,6 +181,21 @@ function checkStop(message: Anthropic.Beta.BetaMessage): void {
   if (message.stop_reason === 'max_tokens') throw new ModelTruncated();
 }
 
+/** Remove cache_control from every tool_result block already in the transcript (the breakpoint moves to the newest one). */
+export function stripToolResultBreakpoints(messages: Anthropic.Beta.BetaMessageParam[]): number {
+  let removed = 0;
+  for (const m of messages) {
+    if (m.role !== 'user' || !Array.isArray(m.content)) continue;
+    for (const block of m.content) {
+      if (block.type === 'tool_result' && block.cache_control) {
+        delete block.cache_control;
+        removed += 1;
+      }
+    }
+  }
+  return removed;
+}
+
 const SCHEMA_RETRY_PROMPT = (issues: string) => `Your JSON did not match the required schema: ${issues}. Return the complete corrected JSON object and nothing else.`;
 
 // ---------------------------------------------------------------------------
@@ -280,10 +295,13 @@ export async function toolLoop<T>(opts: ToolLoopOptions<T>): Promise<ToolLoopRes
     const toolUses = message.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === 'tool_use');
     if (toolUses.length > 0) {
       // Append-only: the whole assistant turn (thinking blocks included) goes back unchanged,
-      // then every tool result in ONE user message. The last result carries a moving cache
-      // breakpoint so each iteration re-reads the transcript from cache (system + last document
-      // + this = 3 of the 4 allowed breakpoints).
+      // then every tool result in ONE user message. The newest result carries the one moving
+      // cache breakpoint so each iteration re-reads the transcript from cache (system + last
+      // document + this = 3 of the 4 allowed breakpoints).
       messages.push({ role: 'assistant', content: message.content });
+      // The API allows at most 4 cache_control blocks per request: move the breakpoint, never
+      // accumulate one per round (round 3 would otherwise 400 the whole run).
+      stripToolResultBreakpoints(messages);
       const results: Anthropic.Beta.BetaToolResultBlockParam[] = toolUses.map((tu, i) => {
         toolCalls += 1;
         const r = opts.onTool(tu.name, tu.input);

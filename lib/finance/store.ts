@@ -11,7 +11,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { decryptString, encryptString, loadEncryptionKey } from './crypto';
 import type { Mode, StageTiming, UsageTotals } from './types';
-import type { PriorState } from './team';
+import type { PriorState, RunFailedError, RunResult } from './team';
+import { classifyRunError, type RunErrorCode } from './llm';
 
 let client: SupabaseClient | null = null;
 function db(): SupabaseClient {
@@ -51,9 +52,56 @@ export function newRunId(): string {
   return `F-${ymd}-${rand}`;
 }
 
-export async function createRun(row: Pick<RunRow, 'id' | 'channel' | 'actor_hash' | 'doc_count' | 'doc_sha256'>): Promise<void> {
-  const { error } = await db().from('finance_runs').insert({ ...row, status: 'queued' });
+export async function createRun(row: Pick<RunRow, 'id' | 'channel' | 'actor_hash' | 'doc_count' | 'doc_sha256'>, status: RunStatus = 'running'): Promise<void> {
+  const { error } = await db().from('finance_runs').insert({ ...row, status });
   if (error) console.error('finance_runs insert error:', error.code ?? error.message);
+}
+
+/** Is a run still in flight (started in the last `withinMinutes`)? Used to keep follow-ups from answering against stale context. */
+export async function hasActiveRun(withinMinutes = 10): Promise<boolean> {
+  const since = new Date(Date.now() - withinMinutes * 60_000).toISOString();
+  const { count, error } = await db().from('finance_runs').select('id', { count: 'exact', head: true }).in('status', ['queued', 'running']).gte('created_at', since);
+  if (error) {
+    console.error('finance_runs active check error:', error.code ?? error.message);
+    return false;
+  }
+  return (count ?? 0) > 0;
+}
+
+/** Audit row for a finished run (metadata only). Never throws. */
+export async function recordRunDone(result: RunResult): Promise<void> {
+  const v = result.verification;
+  await updateRun(result.runId, {
+    status: 'done',
+    mode: result.mode,
+    pages_total: result.factSheets.reduce((a, sheet) => a + (sheet.pages_total || 0), 0),
+    model: process.env.FINANCE_MODEL || 'claude-opus-5-5',
+    usage: result.usage,
+    cost_usd: Number(result.costUsd.toFixed(4)),
+    duration_ms: result.durationMs,
+    stages: result.stages,
+    gate_dropped: result.gateRejections.length,
+    verifier_pass: v ? v.verdicts.filter((x) => x.verdict === 'pass').length : null,
+    verifier_fix: v ? v.verdicts.filter((x) => x.verdict === 'fix').length : null,
+    verifier_strike: v ? v.verdicts.filter((x) => x.verdict === 'strike').length : null,
+    verifier_skipped: result.verifierSkippedReason,
+  });
+}
+
+/** Audit row for a failed run. Spend on a failed run still counts toward the daily cap. Never throws. */
+export async function recordRunFailed(runId: string, err: unknown): Promise<{ code: RunErrorCode; cause: unknown }> {
+  const failed = err instanceof Error && err.name === 'RunFailedError' ? (err as RunFailedError) : null;
+  const code: RunErrorCode = failed ? failed.code : classifyRunError(err);
+  const cause = failed ? failed.cause : err;
+  console.error('finance run failed:', runId, code, cause instanceof Error ? cause.name : typeof cause);
+  await updateRun(runId, {
+    status: code === 'refused' ? 'refused' : 'failed',
+    error_code: code,
+    usage: failed?.usage ?? null,
+    cost_usd: failed ? Number(failed.costUsd.toFixed(4)) : null,
+    stages: failed?.stages ?? null,
+  });
+  return { code, cause };
 }
 
 export async function updateRun(id: string, patch: Partial<RunRow>): Promise<void> {
@@ -96,8 +144,24 @@ export function stateTtlHours(): number {
   return Number.isFinite(n) && n >= 0 ? n : 168;
 }
 
-export async function saveRunState(runId: string, state: PriorState): Promise<'saved' | 'no_key' | 'disabled' | 'error'> {
-  const key = loadEncryptionKey();
+export type SaveStateResult = 'saved' | 'no_key' | 'bad_key' | 'disabled' | 'error';
+
+/** Is FINANCE_ENCRYPTION_KEY usable? Checked before a run starts so a bad key is reported, not discovered after four minutes of model calls. */
+export function encryptionKeyStatus(): 'ok' | 'no_key' | 'bad_key' {
+  try {
+    return loadEncryptionKey() ? 'ok' : 'no_key';
+  } catch {
+    return 'bad_key';
+  }
+}
+
+export async function saveRunState(runId: string, state: PriorState): Promise<SaveStateResult> {
+  let key: Buffer | null;
+  try {
+    key = loadEncryptionKey();
+  } catch {
+    return 'bad_key';
+  }
   if (!key) return 'no_key';
   const ttl = stateTtlHours();
   if (ttl === 0) return 'disabled';
@@ -108,16 +172,26 @@ export async function saveRunState(runId: string, state: PriorState): Promise<'s
   // fact sheets age out on schedule no matter how many questions follow.
   const expires_at = new Date(Math.min(Date.now() + ttl * 3600_000, firstStoredAt + ttl * 3600_000)).toISOString();
   if (new Date(expires_at).getTime() <= Date.now()) return 'disabled';
-  const { error } = await db().from('finance_run_state').insert({ run_id: runId, ciphertext, expires_at });
-  if (error) {
-    console.error('finance_run_state insert error:', error.code ?? error.message);
+  try {
+    const { error } = await db().from('finance_run_state').insert({ run_id: runId, ciphertext, expires_at });
+    if (error) {
+      console.error('finance_run_state insert error:', error.code ?? error.message);
+      return 'error';
+    }
+    return 'saved';
+  } catch (e) {
+    console.error('finance_run_state insert threw:', e instanceof Error ? e.name : 'unknown');
     return 'error';
   }
-  return 'saved';
 }
 
 export async function loadLatestState(): Promise<{ runId: string; state: PriorState } | null> {
-  const key = loadEncryptionKey();
+  let key: Buffer | null;
+  try {
+    key = loadEncryptionKey();
+  } catch {
+    return null;
+  }
   if (!key) return null;
   const { data, error } = await db()
     .from('finance_run_state')
@@ -239,4 +313,20 @@ export async function sweep(): Promise<{ states: number; seen: number; inbox: nu
   const i = await db().from('finance_inbox').delete().lte('received_at', dayAgo).select('message_id');
   const r = await db().from('finance_runs').delete().lte('created_at', runsCutoff).select('id');
   return { states: s.data?.length ?? 0, seen: n.data?.length ?? 0, inbox: i.data?.length ?? 0, runs: r.data?.length ?? 0, lost: lost.data?.length ?? 0 };
+}
+
+/** One-line note for Nai when the state could not be kept for follow-ups; null when it was saved. */
+export function saveStateNote(saved: SaveStateResult): string | null {
+  switch (saved) {
+    case 'saved':
+      return null;
+    case 'no_key':
+      return '(ไม่ได้เก็บผลไว้สำหรับถามต่อ เพราะยังไม่ได้ตั้ง FINANCE_ENCRYPTION_KEY)';
+    case 'bad_key':
+      return '(ไม่ได้เก็บผลไว้สำหรับถามต่อ: FINANCE_ENCRYPTION_KEY ไม่ถูกต้อง ต้องเป็น 32 ไบต์ base64)';
+    case 'disabled':
+      return '(ไม่ได้เก็บผลไว้สำหรับถามต่อ: การเก็บถูกปิด FINANCE_STATE_TTL_HOURS=0)';
+    case 'error':
+      return '(⚠️ เก็บผลไว้ไม่สำเร็จ การถามต่อ/รีเชคครั้งหน้าจะไม่เห็นงานนี้ แจ้งผู้ดูแล)';
+  }
 }
