@@ -1,6 +1,14 @@
 # Ableton set plan
 
-Version 3.1, 12 Dec 2026. Research run 11–12 Dec 2026. Status: **draft, waiting for your approval** (Step 6 starts after that).
+Version 4, 14 Dec 2026. Research run 11–14 Dec 2026. Status: **draft, waiting for your approval** (Step 6 starts after that).
+
+What changed in version 4 (your answers of 14 Dec):
+- **100 minutes, not 60.** There are now 32–36 tracks, a 100-minute blueprint and 12 hours a week (4 × 3 h). A route decision after week 7 falls back to a 60–66 minute release on 14 Mar and 100 minutes on 11 Apr if you are behind (section 2).
+- **Windows:** you are on Windows 11 23H2. Its Home edition stopped getting security updates on 11 Nov 2025 (S). Updating it is now the first week-0 step.
+- **DDJ-1000 with rekordbox free:** the DDJ-1000 unlocks rekordbox's Performance mode with no paid plan (S). It is your audio interface until the RME arrives. A new week-5 drill maps its EQ knobs into Live.
+- **Moving to Claude Desktop:** section 11 explains how to continue there, with your rules carried over. My measurement scripts are now saved in this repository, so your exports can still be measured.
+- The total is about $4,320 (about ฿146,600), because a 100-minute set needs more tracks.
+- Correction: reference 1 has about 6,600 samples at full scale, not 6,200. This comes from an exact recount with the new measurement script.
 
 What changed in version 3.1 (full recheck):
 - **Checked online and now confirmed:**
@@ -66,17 +74,26 @@ Limits you should know about:
 | Target sound | Progressive-house festival set with melodic-techno moments and emotional passages. Concretely: the sound and song selection of reference 2, adjusted a little. |
 | Mixing quality | Much cleaner than reference 2. Reference 1 is the quality benchmark. |
 | Content | Other artists' tracks plus your own edits and mashups |
-| Computer | MSI GS65 Stealth 9SE (2019): Core i7-9750H, 16 GB RAM, RTX 2060 6 GB, 1 TB NVMe SSD, 15.6" 1080p. Shipped with Windows 10 Home; current version unknown. Verdict in section 4. |
-| DJ gear | rekordbox on Windows. Controller model and rekordbox plan still unknown (section 10). |
-| Practice time | 8–12 hours a week (the plan uses 10) |
+| Computer | MSI GS65 Stealth 9SE (2019): Core i7-9750H, 16 GB RAM, RTX 2060 6 GB, 1 TB NVMe SSD, 15.6" 1080p. Windows 11 Home Single Language, version 23H2, build 22631.6199 (your screenshot, 14 Dec). Verdict in section 4. |
+| DJ gear | Pioneer DDJ-1000 with rekordbox free. The DDJ-1000 is a hardware-unlock device, so it opens Performance mode without a paid plan (S). |
+| Practice time | 8–12 hours a week. The 100-minute plan needs 12. |
 | Budget | No compromise: the best tools for learning to do this. Free tools flagged where they are equally good. |
-| Length | Your first brief said about 60 minutes. Reference 2 runs 1:40:52. The plan assumes 60–66 minutes; see section 7 for what 100 minutes would cost in time. |
-| Dates | Week 0 (setup) starts Monday 14 Dec 2026. Week 12 ends Sunday 14 Mar 2027. |
+| Length | **100 minutes** (your choice, 14 Dec), like reference 2 (1:40:52). A stretch in 12 weeks; section 2 shows the odds and the safety route. |
+| Dates | Week 0 (setup) starts Monday 14 Dec 2026. Week 12 ends Sunday 14 Mar 2027. Safe route, if needed: 100 minutes by Sunday 11 Apr 2027. |
+| Where we work | Claude Desktop on your laptop from now on (section 11) |
 | What "professional" means here | Every measured target in section 8 met, a mentor's sign-off, and the mix published. Not "as good as Martin Garrix's team": that is years of work (section 5). |
 
 ## 2. The 12-week challenge at a glance
 
-**Finish line:** by Sunday 14 March 2027 you have one 60–66 minute WAV in reference 2's style, built, mixed and mastered by you in Ableton Live 12. It passes every target in section 8 and is published on Mixcloud.
+**Finish line:** by Sunday 14 March 2027 you have one 100-minute WAV in reference 2's style, built, mixed and mastered by you in Ableton Live 12. It passes every target in section 8 and is published on Mixcloud.
+
+**Be clear about the odds (J).** I estimate a 100-minute set of this quality at about 160 hours for a beginner. At 12 hours a week, that is 13–14 weeks, so 12 weeks is a real stretch. The plan closes the gap four ways:
+- Shazam on reference 2 to build your longlist fast.
+- Edits capped at 4–6.
+- Tracks averaging about 3:00.
+- Week 5's transition types reused as the real joins.
+
+Even then, it needs the full 12 hours every week. The week 7 route decision (section 8) protects you. If you are behind, you release a clean 60–66 minute set on 14 Mar and the full 100 minutes on 11 Apr. Either way you finish.
 
 **Calendar.** Week 0 starts Monday 14 Dec 2026; week 12 ends Sunday 14 Mar 2027. Weeks 1–2 include Christmas and New Year: if you lose sessions there, make them up in week 3 before gate 1, not later.
 
@@ -84,13 +101,14 @@ Limits you should know about:
 
 | Phase | Weeks | Dates | What you build | Gate (pass/fail) | If you miss the gate |
 |---|---|---|---|---|---|
-| 0 Setup | 0 | 14–20 Dec 2026 | Laptop tuned, gear connected, Live installed | Live plays a 20-minute test arrangement with no dropout, and LatencyMon passes | Fix it before week 1. Do not start drills on an unstable machine. |
-| 1 Foundations | 1–3 | 21 Dec – 10 Jan | Warping, clean blends, level matching, the set map | **Gate 1:** an 8-minute mini-mix passes the tempo, level and clipping targets, and the set map has 0 clash moves | Spend 3 more days on week 2 drills; shorten week 5 to the four core transition types |
-| 2 Build | 4–7 | 11 Jan – 7 Feb | First 20 minutes, transition vocabulary, first edits, full rough mix | **Gate 2:** the full rough mix passes the gate 2 targets in section 8 (tempo, keys, levels, overlaps, length); mentor session 2 done | One week of grace. If the rough mix still fails at the end of week 8, cut the edits to 3 (fallback rule, section 7). |
-| 3 Signature | 8–10 | 8 – 28 Feb | Mashups, edits placed, flow and tone fixed | **Gate 3:** v0.9 passes every target except loudness and peaks; every must-fix item from mentor 3 is done or scheduled for week 11 | Drop all stretch items; keep the date |
+| 0 Setup | 0 | 14–20 Dec 2026 | Windows updated, laptop tuned, gear connected, Live installed, Claude Desktop set up | Live plays a 20-minute test arrangement with no dropout, and LatencyMon passes | Fix it before week 1. Do not start drills on an unstable machine. |
+| 1 Foundations | 1–3 | 21 Dec – 10 Jan | Warping, clean blends, level matching, the 100-minute set map | **Gate 1:** an 8-minute mini-mix passes the tempo, level and clipping targets; the set map runs 96–104 min with 0 clash moves and keeps to Mixcloud's limits | Spend 3 more days on week 2 drills; shorten week 5 to the four core transition types |
+| 2 Build | 4–7 | 11 Jan – 7 Feb | Tracks 1–22 (the first 66 minutes), transition vocabulary, first edits | **Gate 2:** the 66-minute export passes the gate 2 targets in section 8; mentor session 2 done. Then the **route decision**. | Safe route (section 8) |
+| 3 Signature | 8–10 | 8 – 28 Feb | Tracks 23–36, mashups, edits placed, flow and tone fixed | **Gate 3:** the full 100-minute v0.9 passes every target except loudness and peaks; signature moments listed; every must-fix item from mentor 3 done or scheduled for week 11 | Drop all stretch items. If it still fails, release the first 66 minutes on 14 Mar and finish the rest on the safe route's dates. |
 | 4 Finish | 11–12 | 1 – 14 Mar | Master, export, publish | **Final:** every target passes and the file is published | One extra week at most; publish by 21 Mar |
+| Safe route | 13–16 | 15 Mar – 11 Apr 2027 | Only if chosen at week 7: extend the released 60–66 minute set to 100 minutes | Same final gate, on 100 minutes | n/a |
 
-**Scoreboard.** Keep one row per week (a spreadsheet is fine). I measure each Sunday export and fill in the numbers with you. Upload exports to one shared Google Drive folder; a full 60-minute 24-bit WAV is about 640 MB.
+**Scoreboard.** Keep one row per week (a spreadsheet is fine). I measure each Sunday export and fill in the numbers with you. Upload exports to one shared Google Drive folder; a full 100-minute 24-bit WAV is about 1.6 GB.
 
 | Week | Hours | Check passed? | Export link | Tempo plateaus | Clash moves | Max level step (LU) | Tonal drift (dB) | Integrated LUFS | True peak (dBTP) | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -111,7 +129,7 @@ Both files were downloaded from your Drive links. They were not in this folder, 
 | Integrated loudness | −10.9 LUFS | −11.9 LUFS | M |
 | Loudness range | 6.4 LU | 6.7 LU | M |
 | True peak | +1.3 dBTP | +1.7 dBTP | M |
-| Samples at full scale (clipping) | about 6,200 | about 2,900 | M |
+| Samples at full scale (clipping) | about 6,600 | about 2,900 | M |
 | Loudness of 5-minute blocks | −11.5 to −10.6 (spread **0.9 LU**) | −13.6 to −10.3 (spread **3.4 LU**) | M |
 | Tempo range | 120–126 BPM, median 122 | 126.4–132 BPM, mostly 128–130 | M |
 | Tempo values (whole = within ±0.05 BPM) | **100%** of steady time on whole-number BPMs | **64%** on whole numbers, counting the stretches of the 130.0 → 130.2 drift that stay within 0.05; the rest at 128.30, 126.45, 129.15–129.38 and the upper end of the drift | M |
@@ -165,20 +183,20 @@ All six are fixable in Ableton with skills in this plan. None needs a plugin you
 
 | Item | Reference 1 | Reference 2 | Your target | Basis |
 |---|---|---|---|---|
-| Length | 66:35 | 1:40:52 | 60–66 min | Your brief |
-| Tracks | about 16 | about 30–40 | 20–22, averaging about 3:00 | Ref 2's pace, scaled to 60 min (E/J) |
+| Length | 66:35 | 1:40:52 | 96–104 min | Your choice, 14 Dec |
+| Tracks | about 16 | about 30–40 | 32–36, averaging about 3:00 | Ref 2's pace (E/J) |
 | Tempo | 120–126 | 126.4–132 | 128–132 on whole-number plateaus | Ref 2's range, ref 1's method |
 | Tempo steps | 1–4 BPM, ramped | up to 4 BPM | 2 BPM or less, ramped over 8–16 bars | J |
 | Time-stretch | not measured | not measured | every track within ±4% of its original tempo | J: beyond that, vocals and pads smear |
 | Keys | 0 clash moves | 10 of 26 | 0 clash moves; at most 3 +2 energy boosts, each through a breakdown or vocal-free passage | Ref 1; boost cap J |
 | Level between tracks | max 1.0 LU step | max 5.7 LU | every drop within 1.0 LU of its neighbours | Ref 1's own maximum |
 | Overlaps (blends) | not measured | not measured | no more than 1 LU above the louder drop; sub band no more than 1 dB above the louder track's drop on its own | J |
-| 5-minute blocks | 0.9 LU spread | 3.4 LU | loudest minus quietest 1.0 LU or less | Ref 1 |
+| 5-minute blocks | 0.9 LU spread | 3.4 LU | loudest minus quietest 1.0 LU or less, not counting the first and last 5 minutes | Ref 1; the exception lets the opening and closing sit lower (J) |
 | Tonal balance (sub 30–100 Hz, bass 100–250 Hz, mids 250 Hz–2 kHz, highs 2–10 kHz) | stable (each 10-min block within about ±1.6 dB) | highs +3.6 dB, sub −1.4 dB by the end | every band within ±2 dB of the set average per 10 min, and no steady trend | Ref 1's own spread, rounded up (J) |
 | Integrated loudness | −10.9 LUFS | −11.9 LUFS | −11 ±1 LUFS | Both |
 | True peak | +1.3 dBTP | +1.7 dBTP | −1.0 dBTP or lower, zero full-scale samples | Fixes both |
-| Peak moment | 61–64% | 27–31% | 60–70% | J: a late peak suits a 60-min set |
-| Emotional breakdowns | quietest stretch 20–22 s | quietest stretch 19–23 s | two breakdowns of 16–32 bars (30–60 s at 128–132 BPM) | The quiet stretches are only the lowest part of each breakdown (J) |
+| Peak moment | 61–64% | 27–31% | 60–70%, plus a late lift at 80–90% | J: ref 2 peaks early and then sags |
+| Emotional breakdowns | quietest stretch 20–22 s | quietest stretch 19–23 s | three breakdowns of 16–32 bars (30–60 s at 128–132 BPM) | The quiet stretches are only the lowest part of each breakdown (J) |
 | Start | no silence | 6.7 s of silence | under 0.5 s | Ref 1 |
 | Edits and mashups | n/a | n/a | 4–6 (3 under the fallback rule) | Scope cap (J) |
 | Signature moments | n/a | n/a | 3 moments you can name by timestamp, each with a one-line reason (for example a mashup, a drop swap at the peak, an extended emotional breakdown) | What makes a set memorable rather than only clean (J) |
@@ -186,7 +204,7 @@ All six are fixable in Ableton with skills in this plan. None needs a plugin you
 
 ## 4. Your laptop: verdict and setup
 
-**Verdict (J): it will run this project.** Building a DJ mix from audio files is light work for a DAW. Your MSI GS65 Stealth 9SE meets Live 12's minimum requirements and is close to Ableton's recommended spec. Sort out three things in week 0: audio-driver stability (most important), your Windows version, and a RAM upgrade (recommended).
+**Verdict (J): it will run this project.** Building a DJ mix from audio files is light work for a DAW. Your MSI GS65 Stealth 9SE meets Live 12's minimum requirements and is close to Ableton's recommended spec. Sort out three things in week 0: audio-driver stability (most important), a Windows update, and a RAM upgrade (recommended).
 
 | Part | Your laptop | What Ableton asks for | What it means for you | Label |
 |---|---|---|---|---|
@@ -194,12 +212,12 @@ All six are fixable in Ableton with skills in this plan. None needs a plugin you
 | RAM | 16 GB | Minimum 8 GB. Ableton recommends 16 GB for stem separation's High Quality mode. | 16 GB works. It gets tight when Live, Claude Desktop, a browser and stem separation run together. **Upgrade to 32 GB** (2 × 16 GB DDR4-2666 SO-DIMM): recommended, not required, and cheap. MSI lists 2 slots and a 64 GB maximum. | S / J |
 | GPU | RTX 2060 Laptop, 6 GB | Live does not use the GPU for audio | Good news for UVR: it runs separation on an NVIDIA GPU, and 6 GB meets UVR's stated minimum (GTX 1060 6 GB; 8 GB recommended). | S / U |
 | Storage | 1 TB NVMe SSD | An SSD for the system drive | Fine. Keep at least 150 GB free. Add an external SSD for backups. | S / J |
-| Windows | Shipped with Windows 10 Home; current version unknown | Windows 10 (22H2) or Windows 11 (22H2 or later); Ableton advises the latest Windows 11 | Microsoft ended Windows 10 support on 14 Oct 2025. Windows 10 22H2 still gets security updates until 12 Oct 2027 if you enrol in Microsoft's consumer Extended Security Updates. Third-party copies of Microsoft's Windows 11 CPU list include the i7-9750H, and Microsoft's own rule covers its generation. Best: upgrade to Windows 11 in week 0 if PC Health Check agrees (J). Fine: Windows 10 22H2 with extended updates. | S / J |
+| Windows | Windows 11 Home Single Language, 23H2, build 22631.6199 | Windows 11 22H2 or later; Ableton advises the latest Windows 11 | Live runs on it. But Windows 11 23H2 Home stopped getting security updates on 11 Nov 2025 (S); your build looks like that last update (J). **Update to the newest version Windows Update offers (24H2 or later) in week 0.** Your laptop already runs Windows 11, so no eligibility check is needed. | S / You |
 | Wi-Fi | Killer Wireless-AC 1550i | n/a | Killer network drivers are a known cause of audio crackles and dropouts on Windows laptops (DPC latency). The 1550i is an Intel 9560 card inside, and Intel's own driver is a common fix. Test in week 0. | U |
 | Screen | 15.6" 1920 × 1080 | Minimum 1366 × 768 | Fine. A second monitor makes Arrangement View easier (optional). | S / J |
 | Cooling | Thin 2019 gaming laptop | n/a | It will throttle under long CPU loads such as stem separation and exports. Run it plugged in, on a stand. A 7-year-old laptop usually benefits from a shop clean and fresh thermal paste. | J |
 
-Sources: Live minimum requirements https://help.ableton.com/hc/articles/115001663530 ; Ableton computer recommendations https://help.ableton.com/hc/en-us/articles/209775305 ; stem separation FAQ https://help.ableton.com/hc/en-us/articles/23730994755996 ; MSI memory spec https://www.msi.com/Laptop/GS65-Stealth-9SX/Specification ; UVR GPU minimum https://huggingface.co/lorneluo/uvr5/blob/main/README2.md ; Windows 10 extended updates https://www.microsoft.com/windows/extended-security-updates ; Windows 11 Intel CPU list https://learn.microsoft.com/windows-hardware/design/minimum/supported/windows-11-supported-intel-processors .
+Sources: Live minimum requirements https://help.ableton.com/hc/articles/115001663530 ; Ableton computer recommendations https://help.ableton.com/hc/en-us/articles/209775305 ; stem separation FAQ https://help.ableton.com/hc/en-us/articles/23730994755996 ; MSI memory spec https://www.msi.com/Laptop/GS65-Stealth-9SX/Specification ; UVR GPU minimum https://huggingface.co/lorneluo/uvr5/blob/main/README2.md ; Windows 11 23H2 end of servicing https://learn.microsoft.com/en-gb/windows/release-health/status-windows-11-23H2 .
 
 **Not needed:** a new laptop. Nothing in this project needs more CPU than you have; the RAM upgrade and a stable driver setup matter more (J).
 
@@ -208,15 +226,12 @@ Sources: Live minimum requirements https://help.ableton.com/hc/articles/11500166
 Do these in order. Section 8, week 0, has the check that proves each one worked. I give the exact clicks in Step 6 after checking them against your screen.
 
 1. **Back up first.** Copy your rekordbox library and music folder to an external drive before changing anything.
-2. **Windows.** Press Windows+R, type `winver`, press Enter, and send me a screenshot.
-   - Already on Windows 11: install all updates, and you are done.
-   - On Windows 10: run Microsoft's PC Health Check app. If it says the laptop can run Windows 11, do the in-place upgrade now, before you install Live; it keeps your files and apps (J). If you would rather not upgrade, enrol in Microsoft's consumer Extended Security Updates instead. That keeps Windows 10 22H2 safe until 12 Oct 2027, well past the course (S).
-   - A clean install of Windows 11 is the last resort, only if LatencyMon still fails after steps 4–6. It wipes the drive, so only after step 1 (J).
+2. **Windows update.** You are on Windows 11 23H2, which no longer gets security updates (section 4). Open Settings > Windows Update, check for updates, and install the newest feature update offered (24H2 or later). If none is offered, Microsoft's Windows 11 Installation Assistant does the same upgrade and keeps your files and apps. I do not know why your laptop stayed on 23H2: Microsoft sometimes holds an update back over a driver problem, or updates were paused (U). Do this before you install Live, then check `winver` again. A clean install of Windows is the last resort, only if LatencyMon still fails after steps 4–6. It wipes the drive, so only after step 1 (J).
 3. **RAM to 32 GB.** Order 2 × 16 GB DDR4-2666 SO-DIMMs, about $60–100 (฿2,040–3,390, U). Fitting means opening the bottom panel; a computer shop can do it if you prefer. Check that Windows shows 32 GB afterwards.
-4. **Drivers.** Install the latest audio, chipset and Killer network drivers from MSI's support page for the GS65 Stealth 9SE, and the NVIDIA **Studio** driver rather than the Game Ready one (J: Studio drivers are tested for creative apps). If MSI's Nahimic audio software is installed, remove it; it is a common cause of audio problems (U).
+4. **Drivers.** Install the latest audio, chipset and Killer network drivers from MSI's support page for the GS65 Stealth 9SE, the DDJ-1000 driver from Pioneer DJ's support page (the version listed for your Windows version), and the NVIDIA **Studio** driver rather than the Game Ready one (J: Studio drivers are tested for creative apps). If MSI's Nahimic audio software is installed, remove it; it is a common cause of audio problems (U).
 5. **Power.** Always work plugged in. Set Windows power mode to best performance, and MSI's own control app to its high-performance mode (the app's name depends on your install: Dragon Center or MSI Center, U). Turn off USB selective suspend in the power plan.
 6. **Latency test.** Run LatencyMon (free, Resplendence) for 15 minutes while Live plays music. If it reports problems and names the Killer driver (often `ndis.sys` or a Killer file), replace the Killer software with Intel's plain Wi-Fi driver (or at least turn off Killer's Advanced Stream Detect), and retest with Wi-Fi off. Working in airplane mode during sessions is an accepted fix (U).
-7. **Audio settings in Live.** Driver type ASIO; device = the RME (or your controller until the RME arrives). Never ASIO4ALL with the RME. Sample rate 44,100 Hz, to match your tracks. Buffer 512–1,024 samples: you are arranging, not playing live, so latency does not matter. Close rekordbox first; it competes for the audio driver.
+7. **Audio settings in Live.** Driver type ASIO; device = the RME, or the DDJ-1000's own ASIO driver until the RME arrives. Never ASIO4ALL with the RME. Sample rate 44,100 Hz, to match your tracks. Buffer 512–1,024 samples: you are arranging, not playing live, so latency does not matter. Close rekordbox first; it competes for the audio driver.
 8. **Storage and backups (3-2-1 rule).** One project folder on the internal SSD; a copy on an external SSD (about $100–150, ฿3,390–5,090, U); a third copy of your `.als` files and exports on Google Drive. Back up at the end of every session.
 9. **Heat.** Use a laptop stand, keep the vents clear, and expect exports and stem separation to slow down if the laptop runs hot. *Optional:* HWiNFO64 (free) shows the temperatures.
 10. **Stability test.** Install the Live 12 trial. Build a 20-minute test arrangement from 6 tracks, each with Utility and EQ Eight on it. Play it end to end with no dropout, then export it.
@@ -228,7 +243,7 @@ If the new headphones and SoundID have not arrived by week 1, start anyway with 
 
 1. **"No compromise" does not mean buy everything.** Most of the cleanness gap in section 3.3 is skill (level matching, key choice, EQ swaps), and the tools for that are already in Live. Fix: buy in the order of section 6.1, each item in the week you can use it.
 2. **The best monitoring is not studio speakers in an untreated room.** Speakers in a typical apartment room give a less accurate picture than good, calibrated headphones (J). Fix: calibrated open-back headphones first; speakers only with a room you can treat.
-3. **Reference 2 is 100 minutes; your goal is 60.** A 100-minute set is about 35 tracks of preparation and transitions instead of about 20. Fix: build 60 minutes first. Extending to 100 minutes is a sensible month-4 project.
+3. **100 minutes in 12 weeks is a stretch, and you chose it.** It means 32–36 tracks and about 35 joins instead of about 20. I estimate about 160 hours, which is 13–14 weeks at 12 hours a week (J). Fix: the four time savers and the week 7 route decision in section 2. You get your 100 minutes either way; only the date can move.
 4. **Reference 1 is not perfect either.** It clips. Fix: use it as the target for consistency, not for peak level.
 5. **Edits and mashups of other people's tracks are fine to practise, but you cannot freely publish them.** Fix: publish the finished mix on Mixcloud, the only mainstream host found whose own help pages say DJ sets are covered by its licences (S). Not legal advice; Thai law not checked.
 6. **I cannot see or touch your PC.** Fix: Step 6 runs on your screenshots and confirmations, plus Producer Pal from week 4, which lets Claude Desktop on your laptop read your Ableton set (section 6.2).
@@ -246,14 +261,14 @@ This is my answer to "if you were me, with no compromise". Ratings and verdicts 
 |---|---|---|---|---|
 | Week 0 (order now: shipping) | **Neumann NDH 30** open-back headphones | Sonarworks rates them among the most neutral headphones it has measured, with good sub-bass extension. You need accurate low end to hear bass clashes and level steps. | $699 (฿23,720); often $556–615 | S |
 | Week 0 | **Sonarworks SoundID Reference for Headphones** | Corrects your headphones' frequency response to flat. Pairs with the NDH 30. | $99 (฿3,360) list; often sold for less | S |
-| Week 0 (or by week 4) | **RME Babyface Pro FS** audio interface | RME's Windows ASIO drivers are the reference for stability, and the strongest fix for laptop audio dropouts. Its headphone output is far better than a typical DJ controller's. Your controller's ASIO driver will do until it arrives. | $850–999 (฿28,850–33,910) | S / U |
+| Week 0 (or by week 4) | **RME Babyface Pro FS** audio interface | RME's Windows ASIO drivers are the reference for stability, and the strongest fix for laptop audio dropouts. Its headphone output is far better than a typical DJ controller's. Your DDJ-1000's ASIO driver will do until it arrives. | $850–999 (฿28,850–33,910) | S / U |
 | Week 0 | **32 GB RAM** (2 × 16 GB DDR4-2666 SO-DIMM) | Room for Live, Claude Desktop, a browser and stem separation at the same time (section 4) | About $60–100 (฿2,040–3,390) | S (spec) / U (price) |
 | Week 0 | **External SSD, 1 TB** | Second copy of every project and export | About $100–150 (฿3,390–5,090) | U |
 | Week 0 | **Ableton Live 12 trial** | Full Suite features for 30 days; used for the stability test | Free | You |
 | End of week 0, after the stability test | **Ableton Live 12 Suite** | Built-in stem separation, Max for Live (needed for Producer Pal), every device. Buy now: the sale runs "until the release of Live 13 in early 2027" (S), and the free Live 13 upgrade comes with it. | $599 sale (฿20,330), regular $749 | You / S |
-| Week 0 | **Claude Max** + **Ableton Knowledge connector** | This tutor, with answers checked against Ableton's own manual and knowledge base. Max avoids usage limits at 10 hours a week with screenshots. Start on Pro ($20) if you prefer, and upgrade when you hit limits. | Max from $100/mo (฿3,390); Pro $20 (฿680); connector free | V |
+| Week 0 | **Claude Max** + **Ableton Knowledge connector** | This tutor, with answers checked against Ableton's own manual and knowledge base. Max avoids usage limits at 12 hours a week with screenshots. Start on Pro ($20) if you prefer, and upgrade when you hit limits. | Max from $100/mo (฿3,390); Pro $20 (฿680); connector free | V |
 | Week 1 | **Mixed In Key 11 Pro** | Key detection for a set with zero clash moves (fault 2 in reference 2). rekordbox's key analysis is a free fallback. | $49 one-time (฿1,660) | S |
-| Week 1 | **Beatport** (WAV/AIFF purchases) | Best catalogue for this sound, in files you own and can edit | About $1.49–2.49 per track plus a lossless charge; about $60–80 (฿2,040–2,720) for 22 tracks plus spares | S / U |
+| Week 1 | **Beatport** (WAV/AIFF purchases) | Best catalogue for this sound, in files you own and can edit | About $1.49–2.49 per track plus a lossless charge; about $110–145 (฿3,730–4,920) for 36 tracks plus spares | S / U |
 | Week 1 | **SoundGym Pro** ear training | 10–15 minutes at the start of every session: EQ and level games that train the hearing this set needs | About $24.95/mo (฿850); a yearly plan is about $95–119 and cheaper if you keep going after week 12 | U (review sites; official page not opened) |
 | Week 1 (book), weeks 4, 7, 10 (sessions) | **A human mentor**: an Ableton Certified Trainer or an experienced producer in this genre, 60–90 min a session | The best feedback is a trained ear on your actual export. Choose someone with released progressive or melodic house. | About $50–100 (฿1,700–3,390) a session on marketplaces, so about $150–300 for three | U |
 | Week 2 | **ADPTR Metric AB** | Switches between your mix and reference tracks at matched loudness, so you judge tone and punch, not volume. Used in every session from week 2. | $199 list; often on sale (seen at $99.99, ฿3,390) | S |
@@ -267,7 +282,7 @@ This is my answer to "if you were me, with no compromise". Ratings and verdicts 
 | Free, all weeks | **Youlean Loudness Meter 2** | LUFS, true peak and a loudness-history graph: exactly the measurements in section 3. Live has no built-in LUFS meter that I found (U). | Free | S |
 | Free, week 0 | **LatencyMon** | Finds the driver that causes crackles and dropouts | Free | U |
 
-Total for the stack: about $3,850 one-off (about ฿130,700, with Metric AB at its sale price), plus about $145 a month (about ฿4,920) for Claude Max, SoundGym and Splice. About $4,260 (about ฿144,600) over 12 weeks. The cheapest path that reaches the same goal with more effort is about $340–360 (section 6.11).
+Total for the stack: about $3,900 one-off (about ฿132,500, with Metric AB at its sale price), plus about $145 a month (about ฿4,920) for Claude Max, SoundGym and Splice. About $4,320 (about ฿146,600) over 12 weeks; the safe route adds about $145 for one more month, plus a fourth mentor session. The cheapest path that reaches the same goal with more effort is about $390–425 (section 6.11).
 
 Deliberately left out, even with no budget limit:
 - **DJ.Studio** and other auto-mix tools: they make the transitions for you (section 6.8).
@@ -311,7 +326,7 @@ Notes: the sale runs "until the release of Live 13 in early 2027" (S). No releas
 | Sennheiser HD 600 | Long-standing reference open-back headphones | 8 | Cheaper than NDH 30 (price not checked) | Yes | Proven for decades | **Alternative** if the NDH 30 is hard to get in Thailand | https://www.rtings.com/headphones/reviews/sennheiser/hd-600 | S / U |
 | Sonarworks SoundID Reference for Headphones | Calibrates headphones to a flat response | 8 | $99 (฿3,360) | Yes | Proven, widely used | **Buy** | https://www.pluginboutique.com/meta_products/13955-Sonarworks-SoundID-Reference | S |
 | RME Babyface Pro FS | USB audio interface with RME's ASIO driver | 8 | $850–999 (฿28,850–33,910) | Medium | Proven. RME's forum warns against ASIO4ALL; use RME's own driver. | **Buy** (order in week 0; needed by week 4) | https://www.soundonsound.com/reviews/rme-babyface-pro-fs | S / U |
-| Your DJ controller's ASIO driver | Plays Ableton through your controller | 6 | Owned | Yes | Works for learning; headphone output and latency depend on the model | **Use** until the RME arrives | your controller's driver page | U |
+| DDJ-1000 ASIO driver | Plays Ableton through your DDJ-1000 | 6 | Owned | Yes | Works for learning. Close rekordbox first, because both apps want the device. | **Use** until the RME arrives | Pioneer DJ support page for the DDJ-1000 | U |
 | Genelec 8331A pair + GLM kit | Studio monitors with automatic room correction | 6 now, 9 in a treated room | Over $5,000 (฿170,000+) for a pair with the kit | Medium | Proven, top tier | **Skip** until you have a treatable room | https://www.scan.co.uk/products/genelec-8331apm-grey-studio-monitors-pair-plus-genelec-glm-loudspeaker-manager-user-kit-bundle | S / U |
 
 ### 6.5 Stem separation
@@ -340,7 +355,7 @@ Notes: the sale runs "until the release of Live 13 in early 2027" (S). No releas
 | Tool | What it does | /10 | Price | Beginner-friendly | Proven or hype | Verdict | Source | Label |
 |---|---|---|---|---|---|---|---|---|
 | A human mentor (section 6.1) | Listens to your export and tells you what to fix | 9 | About $50–100 a session | Yes | Depends on the person; check their releases | **Use** in weeks 4, 7, 10 | https://www.ableton.com/certified-training/ | S / U |
-| The measurements in section 3, re-run on your exports | Tempo plateaus, key moves, level steps, tonal drift, clipping, compared with your targets | 9 | Free. Share a Drive link. | Yes | Worked on both references in this session | **Use** from week 2 | this file, section 3 | M |
+| `measure/measure_mix.py`: the measurements in section 3, re-run on your exports | Tempo plateaus, key moves, level steps, tonal drift, clipping, compared with your targets | 9 | Free. Share a Drive link. | Yes | Reproduces the reference 1 figures in section 3 | **Use** from week 2, every Sunday (section 11) | measure/README.md in this repository | M |
 | RoEx Mix Check Studio | Analyses uploaded audio for balance, clarity and loudness | 7 | Free; under 10 min and 173 MB per upload | Yes | Real audio analysis. Use 5–8 minute excerpts. | **Use** in week 10 | https://mixcheckstudio.roexaudio.com/help | S |
 | Tonal Balance Control (with Ozone 12 Advanced) | Shows whether your tone matches a target curve or reference | 7 | Included with Ozone 12 Advanced (U) | Yes | Proven | **Use** in weeks 10–11 | see 6.6 | S / U |
 | Gemini audio | Listens and comments on order and transitions | 5 | See 6.2 | Yes | Real, but low-fidelity listening | **Later**, optional | see 6.2 | S |
@@ -349,7 +364,7 @@ Notes: the sale runs "until the release of Live 13 in early 2027" (S). No releas
 
 | Tool | What it does | /10 | Price | Beginner-friendly | Proven or hype | Verdict | Source | Label |
 |---|---|---|---|---|---|---|---|---|
-| rekordbox (owned) | BPM and key analysis, playlists, rehearsing transitions on decks | 8 | Owned. Plan details unknown. | Yes | Proven. Cannot record streaming tracks (S). | **Use** | https://rekordbox.com/en/support/faq/streaming-7 | S |
+| rekordbox free, with the DDJ-1000 | BPM and key analysis, playlists, rehearsing transitions on decks | 8 | Free. The DDJ-1000 unlocks Performance mode without a paid plan, though not every paid-plan feature (S). | Yes | Proven. Cannot record streaming tracks (S). | **Use**. No paid plan needed for this project. | https://rekordbox.com/en/support/faq/v7/ ; https://rekordbox.com/en/support/faq/streaming-7 | S |
 | Mixed In Key 11 Pro | Key and energy analysis | 7 | $49 (฿1,660) | Yes | Proven | **Buy** in week 1 | https://mixedinkey.com/pro/ | S |
 | Splice (inside Live 12.3+) | Search and audition samples in Live's browser, including "Search with Sound" | 7 | Free tier; Creator $19.99/mo | Yes | Proven | **Use** from week 5 | https://support.splice.com/en/articles/12062860-faq-splice-integration-with-ableton-live-12-3 | S |
 | Live 12 browser with Sound Similarity Search | Finds similar sounds in your library | 7 | Included | Yes | Proven | **Use** | Live manual | U |
@@ -386,8 +401,8 @@ For the YouTube rows I confirmed the video, title and channel (V). I have not wa
 
 | Path | Cost |
 |---|---|
-| No-compromise stack (6.1) | About $3,850 one-off + about $145/mo ≈ **$4,260 over 12 weeks (≈ ฿144,600)** |
-| Same goal, minimum spend: trial → Standard, UVR, free meters, Claude free or Pro, about 22 tracks | About $340–360 (฿11,540–12,220) |
+| No-compromise stack (6.1) | About $3,900 one-off + about $145/mo ≈ **$4,320 over 12 weeks (≈ ฿146,600)** |
+| Same goal, minimum spend: trial → Standard, UVR, free meters, Claude free or Pro, about 40 tracks | About $390–425 (฿13,200–14,390) |
 
 ## 7. Options (Step 4)
 
@@ -397,24 +412,24 @@ Time assumes 8–12 hours a week. Ratings are for your goal: learn to make a cle
 |---|---|---|---|---|---|---|---|
 | A | Studio mix in Arrangement View, others' tracks, straight transitions | 8 | 5–7 weeks | Stack minus courses | Warping, arrangement, automation, level matching, key planning, export | Sounds static; no festival moments | Yes |
 | B | Studio mix plus your own edits and mashups | **9** | 12 weeks | Full stack | Everything in A plus edits, stems, mashups, transition effects | Scope creep: too many edits, never finishing | Yes, capped at 4–6 edits |
-| B-100 | Option B at reference 2's full 100 minutes | 6 | About 16 weeks (J) | Full stack + about 15 more tracks | Same as B | About 35 tracks to prepare and blend; quality drops to hit the date | **No** in 12 weeks. Closest: 60 min by week 12, extended to 100 min in month 4. |
+| B-100 (**your choice**) | Option B at reference 2's full 100 minutes | 7 | About 160 hours: 13–14 weeks at 12 h a week (J) | Full stack + about 15 more tracks | Same as B, plus pacing a long set | About 35 joins; quality drops if you rush to the date | **A stretch.** Possible at 12 h a week with the four time savers. Otherwise the safe route: 60–66 min on 14 Mar, 100 min on 11 Apr. |
 | C | Record the set live on your decks, then master it in Ableton | 4 | 1–2 weeks | $0 to Suite | Mastering only | You repeat reference 2's method and most of its faults (section 3.3) | Yes, but it misses your goal |
 | D | Option B plus 1–2 of your own original tracks | 4 | 6+ months (J) | Stack + production course | Composition, sound design | Two projects at once | **No.** Closest: one original 16–32 bar intro as a week-12 stretch task |
 | E | All-original set | 1 | Years (J) | Much more | Full production | Not achievable by a beginner in 12 weeks | **No.** Closest: option B now, first original by month 6–9 (J) |
 | F | AI auto-mix (DJ.Studio or similar) | 2 | 1–2 weeks | $99–209 | Track ordering | The tool builds the transitions | Yes, but it misses your goal |
 | G | Rehearse each transition on your decks, then rebuild it in Ableton | n/a | No extra time | $0 | Uses the skill you already have | None | A working method inside B |
 
-### Recommendation: option B, staged, using method G
+### Recommendation: option B-100, staged, using method G
 
-- Week 0 sets up the laptop. Weeks 1–7 deliver option A: a complete, plain 60-minute mix in reference 2's style that passes the tempo, key, level and overlap targets (gate 2). That is your safety net. Tone, loudness and peaks are finished in weeks 10–11.
-- Weeks 8–10 add 4–6 edits and mashups.
+- Week 0 sets up the laptop. Weeks 1–7 deliver the first 66 minutes (tracks 1–22) as a plain, clean mix that passes the tempo, key, level and overlap targets (gate 2). That is your safety net: it can be released on its own. Tone, loudness and peaks are finished in weeks 10–11.
+- Weeks 8–10 add tracks 23–36 and 4–6 edits and mashups.
 - Weeks 11–12 master and release.
 
-Why: it is the content you chose; it uses the DJ skill you have; the staging protects the deadline; and each of reference 2's faults becomes a check you must pass. Fallback rule, agreed in advance: if the full rough mix is not exported by the end of week 8, cut the edits to 3 and keep the release date.
+Why: it is the content you chose; it uses the DJ skill you have; the staging protects the deadline; and each of reference 2's faults becomes a check you must pass. Two fallback rules, agreed in advance: the week 7 route decision (section 8); and if edits run late, cut them to 3 and keep the release date.
 
 ## 8. 12-week plan (Step 5)
 
-Sized for 10 hours a week, as four sessions of 2.5 hours. At 8 hours, drop the items marked *stretch*; at 12, add them.
+A 100-minute set needs **12 hours a week**: four sessions of 3 hours. That is the top of your range, so there is no slack. Items marked *stretch* are only for weeks when you are ahead. If weeks 4–7 average under 11 hours, the week 7 route decision will send you to the safe route.
 
 Feature names (Warp From Here, EQ Three, EQ Eight, Limiter and so on) come from my knowledge of Live 12, not from a page I opened today (U). In Step 6 I check each one against your screen and Ableton's manual before giving you clicks.
 
@@ -424,17 +439,17 @@ These come from section 3.4. Every check below is measured against them. The las
 
 | Target | Value | From |
 |---|---|---|
-| Length | 60–66 min, one file | Gate 2 |
-| Tracks | 20–22, averaging about 3:00 | Gate 1 (set map) |
+| Length | 96–104 min, one file (reference 2: 100:52) | Gate 1 (set map), gate 3 (audio) |
+| Tracks | 32–36, averaging about 3:00 | Gate 1 (set map) |
 | Tempo | 128–132 BPM on whole-number plateaus; steps of 2 BPM or less, ramped over 8–16 bars | Gate 1 |
 | Time-stretch | every track played within ±4% of its original tempo | Gate 1 (set map) |
 | Keys | 0 clash moves; at most 3 +2 energy boosts, each through a breakdown or a vocal-free passage | Gate 1 (set map) |
 | Track levels | every drop within 1.0 LU of its neighbours (reference 1's own maximum) | Gate 1 |
 | Overlaps | during a blend, short-term loudness no more than 1 LU above the louder drop; sub band (30–100 Hz) no more than 1 dB above the louder track's drop on its own | Gate 2 |
-| 5-minute blocks | loudest minus quietest 1.0 LU or less (reference 1: 0.9) | Gate 2 |
+| 5-minute blocks | loudest minus quietest 1.0 LU or less, not counting the first and last 5 minutes (reference 1: 0.9 for all blocks) | Gate 2 |
 | Tonal balance | each band (sub 30–100 Hz, bass 100–250 Hz, mids 250 Hz–2 kHz, highs 2–10 kHz) within ±2 dB of the set average in every 10-minute block; no steady brightening or thinning | Gate 3 |
 | Peak moment | 60–70% of the way through | Gate 1 (set map), Gate 2 |
-| Breakdowns | two emotional breakdowns of 16–32 bars (30–60 s at 128–132 BPM) | Gate 2 |
+| Breakdowns | three emotional breakdowns of 16–32 bars (30–60 s at 128–132 BPM) | Gate 2 (first two), gate 3 (third) |
 | Join quality | every join passes the 5-question checklist below, by your ear and the mentor's | Gates 2 and 3 |
 | Edits | 4–6 (3 if the fallback rule in section 7 is used) | Gate 3 |
 | Signature moments | 3, each named by timestamp with a one-line reason | Gate 3 |
@@ -452,29 +467,31 @@ These come from section 3.4. Every check below is measured against them. The las
 
 ### Set blueprint: a starting point you change in week 3
 
-This is a structure, not a tracklist. You choose every track and can move every line (J). It turns your brief into chapters: progressive-house festival energy, a melodic-techno run, and two emotional breakdowns. It also meets the tempo, peak and breakdown targets above.
+This is a structure, not a tracklist. You choose every track and can move every line (J). It turns your brief into chapters: progressive-house festival energy, a melodic-techno run, and emotional breakdowns. It meets the tempo, peak and breakdown targets above, and it adds a late lift so the last third does not sag the way reference 2's does.
 
 | Chapter | Minutes | BPM | Energy 1–5 | Job |
 |---|---|---|---|---|
-| 1 Opening | 0–8 | 128 | 3 | Set the mood; your intro edit from week 6 |
-| 2 Lift | 8–20 | 128 → 130 | 3–4 | Build momentum; first vocal moment |
-| 3 First peak and breakdown 1 | 20–30 | 130 | 4–5 | First big festival drop, then emotional breakdown 1 (about 26–30 min) |
-| 4 Melodic-techno run | 30–38 | 130 → 132 | 4 | Darker, driving section: the "cool melodic techno hit beat" from your brief |
-| 5 Main peak | 38–43 | 132 | 5 | The biggest drop or mashup, at 61–69% of the set |
-| 6 Breakdown 2 and anthem | 43–52 | 132 → 130 | 4–5 | Emotional breakdown 2 into an anthem |
-| 7 Closing | 52–62 | 130 → 128 | 4 → 3 | Land it with one track people remember |
+| 1 Opening | 0–10 | 128 | 3 | Set the mood; your intro edit from week 6 |
+| 2 Lift | 10–24 | 128 → 130 | 3–4 | Build momentum; first vocal moment |
+| 3 First peak and breakdown 1 | 24–36 | 130 | 4–5 | First big festival drop, then emotional breakdown 1 (about 31–35 min) |
+| 4 Melodic-techno run | 36–50 | 130 | 4 | Darker, driving section: the "cool melodic techno hit beat" from your brief |
+| 5 Build to the peak | 50–60 | 130 → 132 | 4–5 | Raise tempo and tension |
+| 6 Main peak | 60–68 | 132 | 5 | The biggest drop or mashup, at 60–68% of the set |
+| 7 Breakdown 2 and anthem | 68–80 | 132 → 130 | 4–5 | Emotional breakdown 2 into an anthem |
+| 8 Second wind | 80–90 | 130 | 4–5 | A late lift; this is where reference 2 got quieter and thinner |
+| 9 Closing with breakdown 3 | 90–100 | 130 → 128 | 4 → 3 | The last emotional breakdown and one track people remember |
 
-### How every session runs (4 × 2.5 h a week)
+### How every session runs (4 × 3 h a week)
 
 | Block | Time | What |
 |---|---|---|
 | Ear warm-up | 10–15 min | SoundGym (from week 1) |
 | Reference listen | 10 min | About two minutes each of reference 1, one track in reference 2's style, and your latest export, matched for loudness in Metric AB (Utility plus Youlean in week 1) |
 | Drill | about 50 min | This week's drill |
-| Apply | about 45 min | Use the drill on your own set. In weeks 1–3, one session a week gives this slot to crate digging. |
+| Apply | about 75 min | Use the drill on your own set. In weeks 1–3, one session a week gives this slot to crate digging. |
 | Log and back up | 10 min | One scoreboard line (section 2), Save As with a new version number, copy to the external SSD and Drive |
 
-Two 10-minute breaks, one after each hour, bring the session to about 2.5 hours. Do full-length listens only at the start of a session, while your ears are fresh.
+Two 10-minute breaks, one after each hour, bring the session to about 3 hours. Do full-length listens only at the start of a session, while your ears are fresh.
 
 ### Professional working rules (from week 1)
 
@@ -485,18 +502,18 @@ Two 10-minute breaks, one after each hour, bring the session to about 2.5 hours.
 5. **Template set (week 1).** Every track has Utility, EQ Three and EQ Eight. Two return tracks: reverb and delay. Main has Youlean, then SoundID Reference last.
 6. **Monitoring.** SoundID Reference is always the last plugin on Main, after Youlean, so Youlean reads your mix and not the headphone correction. **Bypass SoundID before every export.** Set the headphone volume once at a comfortable, moderate level, mark the knob, and keep it there.
 7. **Saving.** Save As with a new version every session, for example `SET_v07_wk04.als`. Run File > Collect All and Save once a week, so the project holds its own copy of every audio file. Keep three copies (section 4.1, step 8).
-8. **rekordbox and Live.** Close rekordbox while Live is open: both want the audio driver (J).
+8. **rekordbox and Live.** Close rekordbox while Live is open: both want the DDJ-1000's audio driver (J).
 9. **Shortcuts.** Learn the 15 shortcuts you use most. I give you the list in Step 6, checked against the Live 12 manual.
-10. **Audits with Producer Pal (from week 4).** Producer Pal connects Claude Desktop on your laptop to Live, so audits run in a Claude Desktop chat on your laptop, not in this cloud session. Paste the report to me, or continue the course in Claude Desktop (section 10). Claude reports; you fix.
+10. **Audits with Producer Pal (from week 4).** Producer Pal connects Claude Desktop on your laptop to Live, so audits run in your Claude Desktop Project (section 11). Claude reports; you fix.
 
 ### Week 0 (14–20 Dec): Setup sprint
 - **Goal:** a stable, tuned laptop and a calibrated listening setup before the clock starts.
 - **Drills:**
   1. Day 1: order the headphones, SoundID, RME, RAM and external SSD.
-  2. The 11 steps in section 4.1.
-  3. Add the Ableton Knowledge connector to Claude. Buy Live 12 Suite once the stability test passes.
+  2. The 11 steps in section 4.1, starting with the Windows update.
+  3. Set up Claude Desktop for the course (section 11) and add the Ableton Knowledge connector. Buy Live 12 Suite once the stability test passes.
   4. Shortlist three mentors from Ableton's certified-training directory (filter: Online), each with released progressive or melodic house.
-- **Check (gate 0):** a `winver` screenshot; Task Manager shows 32 GB (or the RAM is on order); LatencyMon reports the system suitable for real-time audio after 15 minutes with Live playing; the 20-minute test arrangement plays without a dropout; both stem timings logged; Suite bought.
+- **Check (gate 0):** a `winver` screenshot showing version 24H2 or later; Task Manager shows 32 GB (or the RAM is on order); LatencyMon reports the system suitable for real-time audio after 15 minutes with Live playing; the 20-minute test arrangement plays without a dropout; both stem timings logged; Suite bought.
 
 ### Week 1 (21–27 Dec): Template, warping and phrase mapping
 - **Goal:** your template set, tracks locked to the grid, and a first longlist.
@@ -506,7 +523,7 @@ Two 10-minute breaks, one after each hour, bring the session to about 2.5 hours.
   3. Buy 6 tracks in reference 2's style as WAV or AIFF. Analyse them in Mixed In Key and rekordbox; note BPM and key.
   4. Warp all 6: warp on, first downbeat set, grid straightened, Complex Pro. Check with the metronome at the start, the middle and the last 16 bars.
   5. Phrase-map one track: a locator at each section (intro, build, drop, breakdown, outro) and a bar count for each.
-  6. Crate digging: start a longlist of 40 candidates. The fastest start for your style is reference 2 itself: play it and identify its tracks with Shazam on your phone (free), or use its tracklist if you have one. Buy only what you choose, from legal stores (section 6.10).
+  6. Crate digging: start a longlist of 60 candidates. The fastest start for your style is reference 2 itself, a 100-minute set of 30–40 tracks: play it and identify its tracks with Shazam on your phone (free), or use its tracklist if you have one. Buy only what you choose, from legal stores (section 6.10).
   7. Book the mentor for weeks 4, 7 and 10.
 - **Check:** screenshots of 6 warped clips; the click sits on the kick at all three points; the sixth track takes 5 minutes or less; the phrase map's bar counts are multiples of 8.
 
@@ -520,29 +537,30 @@ Two 10-minute breaks, one after each hour, bring the session to about 2.5 hours.
   5. Automate a 2 BPM tempo ramp over 8 bars, after the handover.
   6. Install Metric AB. Load reference 1 and two tracks in reference 2's style as references.
   7. Export a 3-track mini-mix of about 8 minutes (24-bit, SoundID bypassed).
+  8. Apply slots: buy and warp 10 more tracks from the longlist.
 - **Check:** I measure the export. Pass: whole-number tempo plateaus, every drop within 1.0 LU of its neighbour, overlaps within the overlap target, zero full-scale samples.
 
-### Week 3 (4–10 Jan): Plan the set. Gate 1.
+### Week 3 (4–10 Jan): Plan the 100-minute set. Gate 1.
 - **Goal:** a complete set map, with every track bought and warped.
 - **Drills:**
-  1. Cut the longlist to 20–22 tracks plus 3 spares. Tag each with original BPM, key (Mixed In Key) and energy 1–5.
+  1. Cut the longlist to 32–36 tracks plus 4 spares. Tag each with original BPM, key (Mixed In Key) and energy 1–5.
   2. Place them in the set blueprint's chapters, then order them on the tempo arc and around the Camelot wheel. Check that every track is within ±4% of its plateau, and that the map keeps to Mixcloud's artist and album limits.
   3. Fill in the set map: number, track, original BPM, set BPM, key, mix-in, mix-out, transition type, bars.
-  4. Rehearse the five hardest joins on your decks; reorder if one fails.
-  5. Buy and warp the rest.
-- **Check (gate 1):** the map shows 60–66 min, 0 clash moves, 3 energy boosts or fewer, every tempo step 2 BPM or less, the peak at 60–70%, every track within ±4%, and no artist or album over Mixcloud's limits. The week 2 mini-mix has passed. I pick three tracks at random and you show that their warp is locked.
+  4. Rehearse the five hardest joins on your DDJ-1000 in rekordbox; reorder if one fails.
+  5. Buy and warp the rest (about 20 tracks, about 10 minutes each by now).
+- **Check (gate 1):** the map shows 96–104 min, 0 clash moves, 3 energy boosts or fewer, every tempo step 2 BPM or less, the peak at 60–70%, every track within ±4%, and no artist or album over Mixcloud's limits. The week 2 mini-mix has passed. I pick three tracks at random and you show that their warp is locked.
 
-### Week 4 (11–17 Jan): First 20 minutes, Producer Pal, mentor session 1
-- **Goal:** tracks 1–7 mixed and exported, and your first outside feedback.
+### Week 4 (11–17 Jan): First 24 minutes, Producer Pal, mentor session 1
+- **Goal:** tracks 1–8 mixed and exported, and your first outside feedback.
 - **Drills:**
-  1. Build the first 20 minutes with three join types: a 32-bar blend, a 16-bar bass swap, and a quick exit of 4 bars or less with an echo tail.
+  1. Build tracks 1–8 with three join types: a 32-bar blend, a 16-bar bass swap, and a quick exit of 4 bars or less with an echo tail.
   2. Use the reverb and delay returns as sends, not as effects on the track.
-  3. Install Producer Pal in Claude Desktop. Audit: warp status, clip starts on 16-bar boundaries, clip gain. Fix what it finds yourself.
-  4. Mentor session 1 on the 20-minute export. Ask them to score every join with the join checklist, and share your screen so they see the Live set itself: gain staging, warping, automation. You learn more from that than from feedback on the audio alone (J).
-- **Check:** the 20-minute WAV passes the level, overlap, tempo and clipping targets. Send me the mentor's top three notes.
+  3. Install Producer Pal in Claude Desktop (I walk you through it, and ask first). Audit: warp status, clip starts on 16-bar boundaries, clip gain. Fix what it finds yourself.
+  4. Mentor session 1 on the 24-minute export. Ask them to score every join with the join checklist, and share your screen so they see the Live set itself: gain staging, warping, automation. You learn more from that than from feedback on the audio alone (J).
+- **Check:** the 24-minute WAV passes the level, overlap, tempo and clipping targets. Send me the mentor's top three notes.
 
 ### Week 5 (18–24 Jan): Festival transitions, built as real joins
-- **Goal:** six transition types on demand, each used for one of the real joins between tracks 8 and 14.
+- **Goal:** six transition types on demand, used for the real joins from track 8 to track 16.
 - **Drills:**
   1. Drop swap: B's build-up over A's break, switching at B's drop.
   2. Filter-sweep exit (Auto Filter).
@@ -551,60 +569,61 @@ Two 10-minute breaks, one after each hour, bring the session to about 2.5 hours.
   5. Loop exit: loop the last bar, then halve the loop twice.
   6. Breakdown-to-breakdown swap.
   7. Pro-Q 4: on the outgoing track, add a dynamic band on the bass and feed the incoming track to Pro-Q 4's external side-chain input, so the bass ducks only when the new kick hits. FabFilter documents the Live routing: https://www.fabfilter.com/help/pro-q/support/externalsidechaining (S). This helps the swap; it does not replace it, because it fixes kick-on-bass masking, not two basslines at once.
-  8. Laidback Luke course: the transition and bootleg modules. Watch the DJ Carlo video; log 10 transitions from one festival set you like.
-- **Check:** the six joins exported as 60–90 s clips. At each, the incoming drop is within 1.0 LU of the outgoing drop and the overlap meets the overlap target. Build-ups may rise; that is the point of a build-up.
+  8. Use your DJ hands: with rekordbox closed, map the DDJ-1000's EQ and filter knobs to EQ Three and Auto Filter in Live (MIDI Map mode). Record your moves as automation on one join, then tidy them by hand. Whether Live sees the DDJ-1000 as a MIDI controller is checked in Step 6 (U).
+  9. Laidback Luke course: the transition and bootleg modules. Watch the DJ Carlo video; log 10 transitions from one festival set you like.
+- **Check:** the eight joins exported as 60–90 s clips. At each, the incoming drop is within 1.0 LU of the outgoing drop and the overlap meets the overlap target. Build-ups may rise; that is the point of a build-up.
 
-### Week 6 (25–31 Jan): First edits
-- **Goal:** three DJ edits of tracks in your set.
+### Week 6 (25–31 Jan): First edits, joins 16–22 drafted
+- **Goal:** three DJ edits of tracks in your set, and the next six joins drafted.
 - **Drills:**
   1. Intro edit: add a 16-bar mix-friendly intro.
   2. Cut-down edit: shorten a 5–6 minute track to about 3:00 with no audible splice.
-  3. Breakdown edit: extend a breakdown to 16–32 bars for one of your two emotional moments.
+  3. Breakdown edit: extend a breakdown to 16–32 bars for one of your three emotional moments.
   4. Make each edit at the track's original tempo, export it as a 24-bit WAV at that tempo, and load it in rekordbox.
   5. Udemy course: only the lessons on intro edits and cut-downs (about 2 h).
-- **Check:** all three load in rekordbox on a straight grid; the cut-down runs 3:15 or less; I find no level or tempo glitch at the splices you name.
+  6. Apply slots: draft the joins from track 16 to track 22.
+- **Check:** all three edits load in rekordbox on a straight grid; the cut-down runs 3:15 or less; I find no level or tempo glitch at the splices you name.
 
-### Week 7 (1–7 Feb): Full rough mix. Gate 2.
-- **Goal:** all tracks laid out and exported as one 60–66 minute file (option A complete).
+### Week 7 (1–7 Feb): First 66 minutes. Gate 2 and the route decision.
+- **Goal:** tracks 1–22 laid out, joined and exported as one file (about 66 minutes).
 - **Drills:**
-  1. Lay out tracks 15–22 from the set map (1–14 are done).
-  2. Draft every remaining transition at its planned length.
-  3. Draw the full tempo automation.
-  4. Gain-match every drop and check every overlap.
-  5. Export, listen once without stopping (fresh ears), and write timestamped notes.
-  6. Producer Pal audit of the whole set. Mentor session 2 with the join checklist.
-- **Check (gate 2):** I measure length, tempo, keys, level steps, overlaps, 5-minute blocks, peak moment and breakdowns. Loudness, true peak and tone are finished in weeks 10–11. You list your five weakest joins.
+  1. Finish every join up to track 22 at its planned length.
+  2. Draw the tempo automation for the whole set (all 36 tracks, from the map).
+  3. Gain-match every drop and check every overlap so far.
+  4. Export, listen once without stopping (fresh ears), and write timestamped notes.
+  5. Producer Pal audit. Mentor session 2 with the join checklist. Send the mentor a list of timestamps to focus on; nobody gives useful notes on an hour of audio in 90 minutes (J).
+- **Check (gate 2):** I measure tempo, keys, level steps, overlaps, 5-minute blocks and breakdowns on the 66-minute export. Loudness, true peak and tone are finished in weeks 10–11. You list your five weakest joins.
+- **Route decision (end of week 7).** Stay on the **100-minute route** only if all three are true: gate 2 passed; tracks 23–36 are bought, warped and mapped; and your scoreboard shows at least 44 hours in weeks 4–7. Otherwise switch to the **safe route** below. This is agreed now, so it is not a judgment call when you are tired (J).
 
-### Week 8 (8–14 Feb): Stems and mashups
-- **Goal:** two mashups, each a vocal over another track's instrumental.
+### Week 8 (8–14 Feb): Stems, mashups, tracks 23–28
+- **Goal:** two mashups, each a vocal over another track's instrumental, and the set extended to track 28.
 - **Drills:**
   1. Work through Ableton's "Art of the Mashup" project.
   2. Separate a vocal with Suite's stems (shorten the clip to the part you need first) and with UVR 6 (BS-Roformer). Keep the cleaner one.
   3. Pick an instrumental in the same key or its relative key. If none fits, transpose the vocal by 2 semitones at most, with Complex Pro and its formant setting, so it does not sound chipmunked.
   4. Align the vocal phrase by phrase; make room for it with Pro-Q 4.
   5. Listen to the vocal melody against the chords. A key reading cannot prove a mashup works; your ear has to.
-  6. Tweak Music Tips stems video; Crossfader mashup guide.
-- **Check:** each mashup keeps the vocal in time for at least 32 bars, in the same or the relative key, and you hear no clash on the join checklist.
+  6. Apply slots: lay out and join tracks 23–28.
+- **Check:** each mashup keeps the vocal in time for at least 32 bars, in the same or the relative key, and you hear no clash on the join checklist. Tracks 23–28 pass the level and overlap targets.
 
-### Week 9 (15–21 Feb): Edits into the set
-- **Goal:** version 0.8 with 4–6 edits and mashups in place.
+### Week 9 (15–21 Feb): Full 100 minutes, edits in place
+- **Goal:** version 0.8: all 32–36 tracks, with 4–6 edits and mashups in place.
 - **Drills:**
-  1. Place the week 6 edits and week 8 mashups.
-  2. Make 1–2 more where the set needs them; the peak section is the usual place.
-  3. Rework two of your five weakest joins from week 7.
-  4. *Stretch:* a re-drum: your own kick and percussion under one breakdown-to-drop.
-  5. Re-export.
-- **Check:** v0.8 still passes the gate 2 targets; a list of every edit with its timestamp. If the set runs over 66 minutes, you decide which track to cut.
+  1. Lay out and join tracks 29–36.
+  2. Place the week 6 edits and week 8 mashups; make 1 more where the set needs it (the peak section is the usual place).
+  3. Export v0.8 and listen to the last 35 minutes first, while your ears are fresh: that is where reference 2 sagged.
+  4. *Stretch, only if ahead:* a re-drum: your own kick and percussion under one breakdown-to-drop.
+- **Check:** v0.8 runs 96–104 min and passes the gate 2 targets over its full length; a list of every edit with its timestamp.
 
 ### Week 10 (22–28 Feb): Flow, tone and outside ears. Gate 3.
-- **Goal:** version 0.9: it flows, the weakest joins are fixed, the tone is even.
+- **Goal:** version 0.9: it flows, the weakest joins are fixed, the tone is even for all 100 minutes.
 - **Drills:**
   1. I measure v0.8 against every target, including each band per 10 minutes.
-  2. Rework the remaining weak joins.
+  2. Rework the ten weakest joins.
   3. Install Ozone 12 Advanced. Use Tonal Balance Control to find tracks whose tone stands out (usually too bright, or light in the sub), and fix them with Pro-Q 4.
-  4. Upload three 5–8 minute excerpts to RoEx Mix Check Studio.
+  4. Upload three 5–8 minute excerpts to RoEx Mix Check Studio, one from each third of the set.
   5. Play the set to one listener of this music; ask where their attention dropped.
-  6. Mentor session 3. *Stretch:* Gemini review of the full mix.
+  6. Mentor session 3, on a list of timestamps. *Stretch:* Gemini review of the full mix.
 - **Check (gate 3):** v0.9 passes every target except loudness and peaks; your three signature moments are listed with timestamps; every must-fix item from the mentor is done or scheduled for week 11.
 
 ### Week 11 (1–7 Mar): Mastering, by hand first
@@ -614,12 +633,12 @@ Two 10-minute breaks, one after each hour, bring the session to about 2.5 hours.
   2. Master by hand with Live's own devices: EQ Eight for broad tone if needed, then Limiter with true-peak limiting and a −1.0 dB ceiling (Ableton added a True Peak mode in Live 12.1, S). Your tracks are already mastered, so most of the loudness comes from gain staging, not compression.
   3. Then run Ozone's Master Assistant as a second opinion only. Compare it with your master at matched loudness in Metric AB. Keep yours unless you can say why the other is better.
   4. Compare with reference 1 in Tonal Balance Control and by ear, at matched loudness.
-  5. Fix any 5-minute block outside the target.
+  5. Fix any 5-minute block outside the target. If the CPU struggles with 36 tracks plus Ozone, freeze finished tracks (U: confirmed in Step 6).
   6. *Stretch:* a free SetMaster Pro master as a comparison.
-- **Check:** my measurement: −11 ±1 LUFS, 5-minute blocks within 1.0 LU of each other, true peak −1.0 dBTP or lower, zero full-scale samples, tone within target.
+- **Check:** my measurement: −11 ±1 LUFS, 5-minute blocks within target, true peak −1.0 dBTP or lower, zero full-scale samples, tone within target.
 
 ### Week 12 (8–14 Mar): Final export and release. Final gate.
-- **Goal:** the finished file exists and is published.
+- **Goal:** the finished 100-minute file exists and is published.
 - **Drills:**
   1. Start the export at the first downbeat, so there is under 0.5 s of silence; trim in the arrangement, not afterwards.
   2. Export a 24-bit WAV master, a 16-bit WAV with dither on, and a 320 kbps MP3 (Live's MP3 export, U). Measure the MP3's true peak again: encoding can raise it. If it goes over −1.0 dBTP, lower the ceiling for the MP3 only.
@@ -628,14 +647,23 @@ Two 10-minute breaks, one after each hour, bring the session to about 2.5 hours.
   5. Upload to Mixcloud.
   6. Blind test: play 2-minute excerpts of your set, reference 1 and reference 2 to three listeners, matched in loudness and unlabelled. Ask which sounds cleanest and which they would keep listening to.
   7. Review what took longest and what you would change.
-  8. *Stretch:* an original 16–32 bar intro built from samples.
 - **Check (final gate):** every row of the targets table passes, and for any transition I name you can explain why you chose that type and length. Bonus, not a gate: at least 2 of 3 blind listeners pick your set as cleaner than reference 2.
+
+### Safe route (only if the week 7 decision says so)
+- **Weeks 8–12:** the same drills as above, applied to the first 60–66 minutes only (tracks 1–22). Every target applies to that length. Release it on Mixcloud by 14 Mar 2027 as part 1.
+- **Weeks 13–14 (15–28 Mar):** lay out and join tracks 23–36, using the same rules.
+- **Week 15 (29 Mar – 4 Apr):** gate 3 checks on the full 100 minutes; mentor session 4 (about $50–100 more).
+- **Week 16 (5–11 Apr):** master, export and publish the 100-minute set.
+- **Extra cost:** about one more month of Claude Max, SoundGym and Splice (about $145, ฿4,920).
 
 ## 9. Still unverified
 
 | Point | Why it is open | How to close it |
 |---|---|---|
-| Your current Windows version and Windows 11 eligibility | Your spec list gives only the original OS. Third-party copies of Microsoft's CPU list include the i7-9750H; Microsoft's own page was not opened. | `winver` and PC Health Check, week 0 |
+| Why Windows Update has not moved you past 23H2 | Unknown: a held-back update or paused updates | Settings > Windows Update, week 0 |
+| DDJ-1000 driver support on Windows 11 24H2 or later | Pioneer's page not opened | Pioneer DJ's DDJ-1000 support page, week 0 |
+| Whether Live sees the DDJ-1000 as a MIDI controller (week 5 drill) | Not checked | Step 6, on your screen |
+| My 160-hour estimate for a 100-minute set | Judgment from the drill sizes, not measured | Your scoreboard hours in weeks 1–7 |
 | Whether the Killer Wi-Fi causes dropouts on your laptop | A known issue on laptops like yours, from forums and vendor support pages | LatencyMon, week 0 |
 | RAM and external SSD prices | MSI's spec page confirms DDR4-2666, 64 GB maximum; prices not checked | Your local shop |
 | How fast Live's stems and UVR run on your laptop | No official figures | Your timings in weeks 0 and 8 |
@@ -652,10 +680,55 @@ Two 10-minute breaks, one after each hour, bring the session to about 2.5 hours.
 
 ## 10. What I need from you before Step 6
 
-1. Approve this plan, or tell me what to change.
-2. Confirm the start date: week 0 on Monday 14 Dec 2026.
-3. Your current Windows version (a `winver` screenshot), and later the PC Health Check result.
-4. Your DJ controller model, and whether you use rekordbox free or a paid plan.
-5. Length: keep 60–66 minutes, or plan for 100 minutes like reference 2?
-6. If you have it: reference 2's tracklist, and whether DJ S9 is you.
-7. Where Step 6 should run: here, or in Claude Desktop on your laptop. Claude Desktop is needed for the Producer Pal audits from week 4 (J).
+1. Approve version 4: 100 minutes, 12 hours a week, and the route decision after week 7. Or tell me what to change.
+2. Set up Claude Desktop as in section 11, then start the first chat there with "Week 0, step 1".
+3. If you have it: reference 2's tracklist, and whether DJ S9 is you.
+
+Already answered on 14 Dec:
+- Windows version: your screenshot shows 23H2.
+- Controller: DDJ-1000.
+- rekordbox plan: free.
+- Length: 100 minutes.
+- Where we work: Claude Desktop.
+
+## 11. Moving to Claude Desktop
+
+Teaching moves to Claude Desktop on your laptop. Claude can see your screenshots straight away there, and from week 4 Producer Pal lets Claude read your Ableton set (J). Two things stay in this GitHub repository (`shivarand/nai-chief-of-staff-v2`, branch `claude/beautiful-cori-adz87i`):
+- this plan file, which is the single source of truth;
+- the `measure/` folder, which checks your exports.
+
+**Set it up once (about 15 minutes; menu names checked with you in Step 6, U):**
+1. In Claude Desktop, create a Project called "Ableton set".
+2. Add this file, `ableton-set-plan.md`, to the Project's files. Use the copy I sent you, or download it from the branch above.
+3. Paste the Project instructions below into the Project's instructions.
+4. Turn on the Ableton Knowledge connector for the Project.
+5. Producer Pal waits until week 4. It is an install on your computer, so I will ask you first.
+
+**Project instructions (copy as written):**
+
+```
+You are my Ableton Live 12 tutor. Follow the plan in the project file ableton-set-plan.md and read it before answering anything it covers.
+Me: hobby DJ in Thailand. Windows 11 laptop (MSI GS65 Stealth), Pioneer DDJ-1000, rekordbox free. New to Ableton.
+Goal: my own 100-minute festival set in Ableton by 14 Mar 2027 (safe route: 11 Apr 2027). I learn to make it myself.
+Teach one step at a time with exact clicks, menu names and shortcuts for my Live version. Wait for my confirmation or a screenshot before the next step.
+At the start of each chat, ask which week and session we are on, then follow the session routine in section 8.
+My rules:
+- Be direct. Challenge weak assumptions, and give a fix whenever you push back.
+- Only state what you have checked. Label every assumption and every unverified point.
+- Legal sources only for music, samples and software.
+- Do not make the set for me. I want to learn to make it myself.
+- Keep chat replies short.
+- Ask before installing anything on my computer.
+- If you cannot find or open a file, stop and ask me for the path.
+- Prices in USD and THB.
+```
+
+**Measuring your exports each Sunday:** a Claude Desktop chat cannot run my measurement scripts.
+1. Upload the export to your Drive folder.
+2. Start a Claude Code cloud session on this repository and branch.
+3. Ask it: "Run measure/measure_mix.py on my week N export: <Drive link>, cuts: <track-change times from the set map>".
+4. Paste the numbers into your scoreboard and into the Desktop chat.
+
+Your "Begin" cloud environment already allows Google Drive downloads.
+
+**Keeping the plan current:** Claude Desktop chats do not see the memory of these Claude Code sessions, and they cannot edit this repository. When the plan changes, I update `ableton-set-plan.md` in a Claude Code session, and you replace the copy in your Project.
